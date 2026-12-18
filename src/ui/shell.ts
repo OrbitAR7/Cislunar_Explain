@@ -273,7 +273,7 @@ export function aboutPanel(): HTMLElement {
   <h3>Keys</h3>
   <ul>
     <li><kbd>Space</kbd> play or pause</li>
-    <li><kbd>←</kbd> <kbd>→</kbd> previous or next chapter (when the 3D view or page has focus)</li>
+    <li><kbd>←</kbd> <kbd>→</kbd> previous or next chapter (when no control or the 3D view has focus)</li>
     <li><kbd>[</kbd> <kbd>]</kbd> slower or faster</li>
     <li><kbd>R</kbd> restart the chapter</li>
     <li>In the 3D view: drag to rotate, scroll or pinch to zoom, right-drag to pan; arrow keys pan when the view has focus.</li>

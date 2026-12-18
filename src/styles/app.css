@@ -892,6 +892,14 @@ dialog.attribution li {
     bottom: 34px;
     font-size: 11px;
   }
+  .scale-bar {
+    top: 50px;
+    left: 8px;
+    right: auto;
+    bottom: auto;
+    padding: 4px 8px;
+    font-size: 10px;
+  }
   .camera-bar {
     top: 8px;
     right: 8px;

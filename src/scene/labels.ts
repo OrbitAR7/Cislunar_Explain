@@ -49,7 +49,11 @@ export class Labels {
       it.el.style.display = '';
       const x = (this.v.x * 0.5 + 0.5) * w;
       const y = (-this.v.y * 0.5 + 0.5) * h;
-      it.el.style.transform = `translate(${(x + 8).toFixed(1)}px, ${(y - 8).toFixed(1)}px)`;
+      // flip to the left of the point when the label would run off the right edge
+      const flip = x + 8 + it.el.offsetWidth > w - 4;
+      it.el.style.transform = flip
+        ? `translate(${(x - 8 - it.el.offsetWidth).toFixed(1)}px, ${(y - 8).toFixed(1)}px)`
+        : `translate(${(x + 8).toFixed(1)}px, ${(y - 8).toFixed(1)}px)`;
     }
   }
 }
