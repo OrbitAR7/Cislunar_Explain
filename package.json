@@ -1,0 +1,35 @@
+{
+  "name": "cislunar-explain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cislunar Explain: an interactive 3D simulation of Earth-Moon three-body dynamics, uncertainty and stationkeeping on a near-rectilinear halo orbit",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.5",
+    "@types/three": "^0.187.0",
+    "eslint": "^10.13.0",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.71.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.5"
+  },
+  "author": "Hamoud Alshammari",
+  "license": "MIT"
+}

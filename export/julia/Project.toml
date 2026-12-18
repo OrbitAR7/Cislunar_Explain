@@ -1,0 +1,21 @@
+[deps]
+EstimationToolkit = "3fff6bea-05b7-4b28-b451-a885f78558b1"
+HaloKeeping = "13c62657-f6e0-4d6d-a394-5f7a1053a689"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+LiouvilleMixtures = "83a4b697-eae7-4d01-a108-9a09ef22cb60"
+OrbitalMechanics = "250cb768-ee57-4cca-8e52-7aae82f4f625"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
+
+# Source repositories pinned by commit. Pkg does not follow the [sources] of
+# dependencies, so the git dependencies of HaloKeeping and LiouvilleMixtures are
+# listed here too, at the commits they pin.
+[sources]
+OrbitalMechanics = {url = "https://github.com/OrbitAR7/orbital-mechanics-jl", rev = "98a43ae50553149c8d9322e7768f2193ee23c4d2"}
+LiouvilleMixtures = {url = "https://github.com/OrbitAR7/LiouvilleMixtures.jl", rev = "fdb1b231c98a9b47cf2e421f73f470b4c7645274"}
+HaloKeeping = {url = "https://github.com/OrbitAR7/HaloKeeping.jl", rev = "4d0944fd3aab12f73d4cdecb9e4f605aeca815e0"}
+EstimationToolkit = {url = "https://github.com/OrbitAR7/EstimationToolkit.jl", rev = "9337396d8034c75684d0236fb3e1b06d8c138b9d"}
+
+[compat]
+julia = "1.11"

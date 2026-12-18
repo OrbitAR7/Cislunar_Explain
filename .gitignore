@@ -1,0 +1,9 @@
+node_modules/
+dist/
+planning/
+.env
+.env.*
+*.log
+.DS_Store
+coverage/
+export/julia/Manifest.toml
