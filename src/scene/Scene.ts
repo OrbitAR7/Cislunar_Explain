@@ -190,6 +190,11 @@ export class Scene {
     };
   }
 
+  /** True while an eased camera flight is under way. */
+  get flying(): boolean {
+    return this.flight !== null;
+  }
+
   /** Makes the camera track a moving point, keeping its offset (or flying there first). */
   setFollow(get: (() => THREE.Vector3) | null): void {
     this.follow = get;

@@ -722,11 +722,16 @@ input[type='checkbox'] {
   border-top: 0;
 }
 
-.instrument {
-  right: 14px;
-  bottom: 52px;
-  width: min(420px, 46%);
+.instrument-card {
+  margin: 14px 0 4px;
   padding: 10px 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.check input:disabled + span {
+  cursor: not-allowed;
 }
 
 .instrument-title {
@@ -868,12 +873,6 @@ dialog.attribution li {
   }
   .briefing-scroll {
     overflow: visible;
-  }
-  .instrument {
-    position: static;
-    width: auto;
-    margin: 12px 0;
-    backdrop-filter: none;
   }
   .legend {
     bottom: 34px;

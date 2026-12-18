@@ -55,9 +55,10 @@ export class Chart {
     this.axes();
   }
 
-  setDomain(y: [number, number], ticks?: number[]): void {
+  setDomain(y: [number, number], ticks?: number[], x?: [number, number]): void {
     this.spec.yDomain = y;
     if (ticks) this.spec.yTicks = ticks;
+    if (x) this.spec.xDomain = x;
     this.plot.replaceChildren();
     this.axes();
   }

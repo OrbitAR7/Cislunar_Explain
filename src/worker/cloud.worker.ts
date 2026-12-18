@@ -79,10 +79,12 @@ async function run(req: CloudRequest): Promise<void> {
   const K = mix ? mix.comps.length : 0;
   // frame times: dense near perilune (equal steps in a Sundman-like time)
   const table = new OrbitTable(x0, period, req.framesPerRev);
-  const times: number[] = [];
+  const tEnd = req.revolutions * period;
+  let times: number[] = [];
   for (let r = 0; r < req.revolutions; r++) for (let i = 0; i < table.n; i++) times.push(r * period + table.times[i]!);
-  times.push(req.revolutions * period);
-  for (const tr of req.refits) if (!times.includes(tr)) times.push(tr);
+  times = times.filter((t) => t < tEnd - 1e-12);
+  times.push(tEnd);
+  for (const tr of req.refits) if (!times.some((t) => Math.abs(t - tr) < 1e-12)) times.push(tr);
   times.sort((a, b) => a - b);
   const refitsLeft = [...req.refits].sort((a, b) => a - b);
   const refitsDone: number[] = [];
