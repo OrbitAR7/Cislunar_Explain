@@ -730,6 +730,20 @@ input[type='checkbox'] {
   background: var(--surface-2);
 }
 
+.dv-bars {
+  display: grid;
+  gap: 3px;
+  margin-top: 10px;
+}
+
+.dv-bar {
+  display: block;
+  height: 5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #c9a43c, #ffe066);
+  min-width: 1px;
+}
+
 .check input:disabled + span {
   cursor: not-allowed;
 }
