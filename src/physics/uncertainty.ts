@@ -132,3 +132,25 @@ export function diagCov(diag: readonly number[]): Float64Array {
   diag.forEach((v, i) => (P[i * 7] = v));
   return P;
 }
+
+/** Digamma function ψ(x) for x > 0 (recurrence, then the asymptotic series). */
+export function digamma(x: number): number {
+  let r = 0;
+  while (x < 6) {
+    r -= 1 / x;
+    x += 1;
+  }
+  const f = 1 / (x * x);
+  return r + Math.log(x) - 0.5 / x - f * (1 / 12 - f * (1 / 120 - f * (1 / 252 - f * (1 / 240 - f / 132))));
+}
+
+/**
+ * Expected bias of ln det of a sample covariance (divisor N − 1) of N Gaussian draws in d
+ * dimensions: E[ln det Ŝ] − ln det Σ = Σᵢ ψ((N − i)/2) − d ln((N − 1)/2). Subtracting half of
+ * it from a sample negentropy removes the small-sample bias for a Gaussian cloud.
+ */
+export function logdetSampleBias(N: number, d = 6): number {
+  let s = 0;
+  for (let i = 1; i <= d; i++) s += digamma((N - i) / 2);
+  return s - d * Math.log((N - 1) / 2);
+}

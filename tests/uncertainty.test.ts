@@ -123,3 +123,24 @@ describe('exported data', () => {
     }
   });
 });
+
+describe('sample-size correction', () => {
+  it('digamma matches known values', async () => {
+    const { digamma } = await import('../src/physics/uncertainty');
+    expect(Math.abs(digamma(1) + 0.5772156649015329)).toBeLessThan(1e-10);
+    expect(Math.abs(digamma(0.5) + 1.9635100260214235)).toBeLessThan(1e-10);
+    expect(Math.abs(digamma(10.3) - 2.2828154464391224)).toBeLessThan(1e-10); // SciPy
+  });
+  it('removes the bias of the 1000-sample negentropy of a Gaussian cloud', async () => {
+    const { logdetSampleBias } = await import('../src/physics/uncertainty');
+    const rng = new Rng(5);
+    const L = cholesky(P0, 6);
+    let sum = 0;
+    const reps = 200;
+    for (let r = 0; r < reps; r++) sum += sampleNegentropy(sampleGaussian(rng, g.x0, L, 1000), 1000, logdetSpd(P0, 6));
+    const mean = sum / reps;
+    const corrected = mean - 0.5 * logdetSampleBias(1000);
+    expect(Math.abs(mean)).toBeGreaterThan(0.005);
+    expect(Math.abs(corrected)).toBeLessThan(0.004);
+  });
+});

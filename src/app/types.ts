@@ -59,6 +59,8 @@ export interface Chapter {
   instrument?(app: App, bindings: Binding[]): HTMLElement | null;
   sources: SourceLink[];
   limits: string;
+  /** multiplies the simulation rate (e.g. slow motion through perilune) */
+  rateScale?(app: App): number;
   /** whether the frame switch applies in this chapter */
   frames?: boolean;
 }

@@ -93,7 +93,7 @@ export class App {
     const loop = (now: number) => {
       const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0;
       this.last = now;
-      if (this.playing && dt > 0) this.t = Math.min(this.tLimit, this.t + fromDays(this.rateDays) * dt);
+      if (this.playing && dt > 0) this.t = Math.min(this.tLimit, this.t + fromDays(this.rateDays) * dt * (this.chapter?.rateScale?.(this) ?? 1));
       this.chapter?.frame(this, dt);
       this.scene.time = this.t;
       this.scene.updateBodies();
