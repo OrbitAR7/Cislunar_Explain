@@ -1,0 +1,6 @@
+# Chapter 6 export environment. lunarnav (lunar-gnss-sim) is pinned by commit; the
+# other versions are those lunar-gnss-sim's constraints.txt lists.
+lunarnav @ git+https://github.com/OrbitAR7/lunar-gnss-sim@9178022d0fe6d18aea12e5822363d7034395b4fc
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2

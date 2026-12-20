@@ -52,6 +52,13 @@ export class Scene {
   private readonly followPrev = new THREE.Vector3();
   private followInit = false;
   readonly lowPower: boolean;
+  /** angle of the Earth's prime meridian from the rotating x-axis at t = 0 (rad) */
+  earthPhase = 0;
+  /**
+   * The Moon's mean-Earth axes in the rotating frame (row-major 3×3, ME → rotating), or
+   * null for a uniformly rotating Moon whose longitude 0 faces the Earth.
+   */
+  moonAxes: ArrayLike<number> | null = null;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -157,10 +164,17 @@ export class Scene {
     this.place([-MU, 0, 0], t, this.earth.position);
     this.place([1 - MU, 0, 0], t, this.moon.position);
     const frameAngle = this.frame === 'rotating' ? 0 : t; // rotation of the rotating frame seen from this frame
-    // the Moon keeps its near side (longitude 0) towards the Earth (−x in the rotating frame)
-    this.moon.rotation.set(0, frameAngle + Math.PI / 2, 0);
-    // the Earth turns at its sidereal rate in inertial space
-    this.earth.rotation.set(0, EARTH_SPIN * t - (this.frame === 'rotating' ? t : 0), 0);
+    // The sphere's texture has longitude 0 on the mesh's +x axis and north up. The Moon
+    // keeps its near side (longitude 0) towards the Earth (−x in the rotating frame).
+    if (this.moonAxes && this.frame === 'rotating') {
+      const m = this.moonAxes;
+      // rotating (x, y, z) -> three (x, z, -y): R3 = P M P^-1
+      moonBasis.set(m[0]!, m[2]!, -m[1]!, 0, m[6]!, m[8]!, -m[7]!, 0, -m[3]!, -m[5]!, m[4]!, 0, 0, 0, 0, 1);
+      this.moon.quaternion.setFromRotationMatrix(moonBasis);
+    } else this.moon.rotation.set(0, frameAngle + Math.PI, 0);
+    // the Earth turns at its sidereal rate in inertial space; earthPhase places the prime
+    // meridian at t = 0 (rotation about the vertical by a puts longitude 0 at angle a)
+    this.earth.rotation.set(0, this.earthPhase + EARTH_SPIN * t - (this.frame === 'rotating' ? t : 0), 0);
     // the Sun direction: fixed in inertial space apart from the annual motion; in the
     // rotating frame it turns once per synodic month
     const sunAngle = 0.6 + (2 * Math.PI * t) / YEAR_ND - (this.frame === 'rotating' ? t : 0);
@@ -230,6 +244,7 @@ export class Scene {
 }
 
 const tmpArr = [0, 0, 0];
+const moonBasis = new THREE.Matrix4();
 const tmpV = new THREE.Vector3();
 const tmpV2 = new THREE.Vector3();
 

@@ -80,6 +80,8 @@ export class App {
     this.t = 0;
     this.tLimit = Infinity;
     this.scene.frame = 'rotating';
+    this.scene.earthPhase = 0;
+    this.scene.moonAxes = null;
     this.scene.setFollow(null);
     next.enter(this);
     this.notify();

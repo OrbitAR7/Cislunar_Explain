@@ -7,3 +7,4 @@ planning/
 .DS_Store
 coverage/
 export/julia/Manifest.toml
+export/python/.venv/

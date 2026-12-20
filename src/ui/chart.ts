@@ -15,6 +15,10 @@ export interface Series {
   width?: number;
   dash?: string;
   label: string;
+  /** lift the pen at non-finite y (default: join across them) */
+  gaps?: boolean;
+  opacity?: number;
+  linecap?: 'butt' | 'round';
 }
 
 export interface PointSet {
@@ -37,6 +41,8 @@ export interface ChartSpec {
   yFormat: (v: number) => string;
   xLabel: string;
   yLabel: string;
+  /** room above the plot; when set, the y label sits there instead of inside the plot */
+  marginTop?: number;
 }
 
 export class Chart {
@@ -47,6 +53,7 @@ export class Chart {
   private readonly m = { l: 44, r: 10, t: 8, b: 30 };
   constructor(private spec: ChartSpec, title: string) {
     const { width: W, height: H } = spec;
+    if (spec.marginTop !== undefined) this.m.t = spec.marginTop;
     this.svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', class: 'chart', role: 'img', 'aria-label': title });
     this.plot = el('g');
     this.dyn = el('g');
@@ -97,8 +104,8 @@ export class Chart {
     xl.textContent = s.xLabel;
     const yl = el('text', { x: 10, y: this.m.t + 2, 'text-anchor': 'start', transform: '' });
     yl.textContent = s.yLabel;
-    yl.setAttribute('x', String(this.m.l + 4));
-    yl.setAttribute('y', String(this.m.t + 8));
+    yl.setAttribute('x', String(s.marginTop !== undefined ? 4 : this.m.l + 4));
+    yl.setAttribute('y', String(s.marginTop !== undefined ? s.marginTop - 7 : this.m.t + 8));
     this.plot.append(g, ax, xl, yl);
   }
 
@@ -107,13 +114,20 @@ export class Chart {
     this.dyn.replaceChildren();
     for (const s of series) {
       let d = '';
+      let pen = false;
       s.x.forEach((x, i) => {
         const y = s.y[i]!;
-        if (!Number.isFinite(y)) return;
-        d += `${d ? 'L' : 'M'}${this.sx(x).toFixed(1)},${this.sy(y).toFixed(1)}`;
+        if (!Number.isFinite(y) || !Number.isFinite(x)) {
+          if (s.gaps) pen = false;
+          return;
+        }
+        d += `${pen ? 'L' : 'M'}${this.sx(x).toFixed(1)},${this.sy(y).toFixed(1)}`;
+        pen = true;
       });
       const p = el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.width ?? 1.6, 'stroke-linejoin': 'round' });
       if (s.dash) p.setAttribute('stroke-dasharray', s.dash);
+      if (s.opacity !== undefined) p.setAttribute('stroke-opacity', String(s.opacity));
+      if (s.linecap) p.setAttribute('stroke-linecap', s.linecap);
       this.dyn.append(p);
     }
     for (const ps of points) {

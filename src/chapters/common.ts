@@ -17,6 +17,8 @@ export const REPO = {
   om: 'https://github.com/OrbitAR7/orbital-mechanics-jl',
   hk: 'https://github.com/OrbitAR7/HaloKeeping.jl',
   lm: 'https://github.com/OrbitAR7/LiouvilleMixtures.jl',
+  gnss: 'https://github.com/OrbitAR7/lunar-gnss-sim',
+  odts: 'https://github.com/OrbitAR7/lunar-odts',
 };
 
 export const COLORS = {

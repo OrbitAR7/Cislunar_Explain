@@ -264,12 +264,12 @@ export function aboutPanel(): HTMLElement {
   const div = h('div', { class: 'about-scroll' });
   div.innerHTML = `
   <h3>What this is</h3>
-  <p>An interactive explanation of motion, uncertainty and stationkeeping around the Moon, driven by research code: each chapter runs or replays results from one of the author's open repositories, and says which.</p>
+  <p>An interactive explanation of motion, uncertainty, stationkeeping and navigation around the Moon, driven by research code: each chapter runs or replays results from one of the author's open repositories, and says which.</p>
   <h3>Live and precomputed</h3>
-  <p>Values tagged <span class="tag live">LIVE</span> are computed in your browser as you watch, by an eighth-order Runge-Kutta integrator (DOP853) on the circular restricted three-body equations. Its trajectories are tested against the Julia packages to better than a metre over a full orbit.</p>
+  <p>Values tagged <span class="tag live">LIVE</span> are computed in your browser as you watch: orbits by an eighth-order Runge-Kutta integrator (DOP853) on the circular restricted three-body equations, tested against the Julia packages to better than a metre over a full orbit, and the tracking geometry and satellite visibility by the same formulas as the source packages, tested against their output.</p>
   <p>Values tagged <span class="tag pre">PRECOMPUTED</span> come from the packages' own runs and result files (Monte Carlo campaigns, quadrature, mixture splits). Hover or focus a tag to see where.</p>
   <h3>The model</h3>
-  <p>Everything here uses the circular restricted three-body problem: the Earth and the Moon on circular orbits about their barycentre, and a spacecraft too small to pull on them. The real Moon's orbit is eccentric and the Sun perturbs everything, so real orbits are only close to the periodic ones shown, and real missions are designed in ephemeris models.</p>
+  <p>Chapters 1 to 5 use the circular restricted three-body problem: the Earth and the Moon on circular orbits about their barycentre, and a spacecraft too small to pull on them. The real Moon's orbit is eccentric and the Sun perturbs everything, so real orbits are only close to the periodic ones shown, and real missions are designed in ephemeris models. Chapter 6's satellites fly much closer to the Moon; their orbits come from a propagation with the Moon's gravity field and the Earth and Sun from analytic ephemerides.</p>
   <h3>Keys</h3>
   <ul>
     <li><kbd>Space</kbd> play or pause</li>

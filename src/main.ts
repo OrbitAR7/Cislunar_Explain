@@ -10,7 +10,8 @@ import { threeBodyChapter } from './chapters/threeBody';
 import { haloFamilyChapter } from './chapters/haloFamily';
 import { uncertaintyChapter } from './chapters/uncertainty';
 import { stationkeepingChapter } from './chapters/stationkeeping';
-import { constellationChapter, navigationChapter } from './chapters/later';
+import { navigationChapter } from './chapters/navigation';
+import { constellationChapter } from './chapters/constellation';
 import { h, setText } from './ui/dom';
 import { aboutPanel, attributionDialog, BriefingPanel, StageOverlays, TopBar } from './ui/shell';
 
@@ -37,8 +38,8 @@ function mount(): void {
     haloFamilyChapter(app),
     uncertaintyChapter(app),
     stationkeepingChapter(app),
-    navigationChapter(),
-    constellationChapter(),
+    navigationChapter(app),
+    constellationChapter(app),
   );
 
   const live = h('div', { class: 'sr-only', 'aria-live': 'polite', role: 'status' });
@@ -99,7 +100,7 @@ function mount(): void {
   app.scene.controls.listenToKeyEvents(app.scene.renderer.domElement);
 
   const params = new URLSearchParams(location.search);
-  const start = Math.max(0, Math.min(3, Number(params.get('chapter') ?? 1) - 1));
+  const start = Math.max(0, Math.min(chapters.length - 1, Number(params.get('chapter') ?? 1) - 1));
   app.goTo(start);
   briefing.show();
   app.start();
