@@ -51,7 +51,7 @@ class Constellation implements Chapter {
     'Missions are heading for the Moon’s south pole, and they will need to know where they are without waiting on Earth. One answer is a small satellite navigation system around the Moon. <i>lunar-gnss-sim</i> builds two example designs from a public trade study (arXiv:2510.16030) and propagates them with the Moon’s gravity field to degree 3 and the pulls of the Earth and the Sun: <b>12 satellites in elliptical frozen orbits</b> (55°, 24 hours) and <b>24 in circular orbits</b> (39.2°, 12 hours).',
     'The elliptical orbits put apolune over the south pole, and a satellite moves slowly there, so each one spends most of its day above the southern hemisphere. Their eccentricity is “frozen”: the Earth’s pull keeps apolune over the south for months without burns, provided the inclination is measured from the Earth–Moon orbit plane, not the lunar equator.',
     'A receiver needs four satellites in view to fix its position and clock. The <b>dilution of precision</b> (DOP) says how much the geometry magnifies ranging errors into position errors; the browser computes it live from the satellites in view of the user, above a 5° mask. At the south pole the elliptical design keeps 9 to 11 satellites in view with a PDOP near 2; at the north pole it gives nothing. The circular design covers the whole Moon, but more thinly at the poles.',
-    'The satellites must also know their own orbits and clocks. <i>lunar-odts</i> asks how well, as the <b>signal-in-space error</b> (SISE), for six-satellite versions of the two designs under four ways of tracking them: Earth stations (the same Deep Space Network measurements as the last chapter), GPS received at lunar distance, crosslinks between the satellites, and a station near the south pole. Most combinations stay well under the 40 m that the LunaNet standard proposes.',
+    'The satellites must also know their own orbits and clocks. <i>lunar-odts</i> asks how well, as the <b>signal-in-space error</b> (SISE), for six-satellite versions of the two designs under four ways of tracking them: Earth stations (the same Deep Space Network measurements as the last chapter), GPS received at lunar distance, crosslinks between the satellites, and a station near the south pole. Most combinations stay well under the 40 m in the LunaNet standard (marked TBC there).',
   ];
   beats = [
     { id: 'south', label: 'Coverage of the south pole' },
@@ -65,7 +65,7 @@ class Constellation implements Chapter {
     { text: 'lunar-odts: signal-in-space error', href: `${REPO.odts}#readme` },
   ];
   limits =
-    'Satellite orbits are lunar-gnss-sim’s propagation over two days from 1 January 2027: lunar gravity to degree 3, Earth and Sun from analytic ephemerides (the Moon’s position good to about 230 km), no station-keeping. Users stand on a spherical Moon with no terrain, and DOP is geometry only. The 28-day coverage figures are lunar-gnss-sim’s own run. The SISE figures are lunar-odts covariance analyses of six-satellite versions of each design, resting on assumed measurement noise, clock drift and frame errors; the 40 m LunaNet figure is marked “to be confirmed” in the standard. Satellites are drawn as dots, not to scale.';
+    'Satellite orbits are lunar-gnss-sim’s propagation over two days from 1 January 2027: lunar gravity to degree 3, Earth and Sun from analytic ephemerides (the Moon’s position good to about 230 km), no station-keeping. Users stand on a spherical Moon with no terrain, and DOP is geometry only. The 28-day coverage figures are lunar-gnss-sim’s own run. The SISE figures are lunar-odts covariance analyses of six-satellite versions of each design, resting on assumed measurement noise, clock drift and frame errors; the 40 m LunaNet figure is marked TBC in the standard. Satellites are drawn as dots, not to scale.';
 
   private data: CData | null = null;
   private design: Design = 's_elfo';
@@ -445,7 +445,7 @@ class Constellation implements Chapter {
       if (sk !== siseKey) {
         siseKey = sk;
         const bins = this.data.sise.age_bins[this.design] as Record<string, number[][]>;
-        const series: Series[] = [{ x: [0, 24], y: [40, 40], color: '#ff6b85', width: 1, dash: '4 3', label: '40 m' }];
+        const series: Series[] = [{ x: [0, 24], y: [40, 40], color: '#ff6b85', width: 1, dash: '4 3', label: '40 m (marked TBC)' }];
         for (const a of ARCHS) {
           const rows = bins[a.key];
           if (!rows) continue;
@@ -457,7 +457,7 @@ class Constellation implements Chapter {
         setText(
           siseNote,
           row
-            ? `${a.name[0]!.toUpperCase()}${a.name.slice(1)}: ${num(row[this.design][0]!, row[this.design][0]! < 10 ? 2 : 1)} m over ages 0–6 h (${num(row[this.design][1]!, row[this.design][1]! < 10 ? 2 : 1)} m without the lunar-ephemeris term, which overstates the error seen from Earth). Six satellites of this design, rubidium clocks. Dashed red: the LunaNet 40 m (to be confirmed).`
+            ? `${a.name[0]!.toUpperCase()}${a.name.slice(1)}: ${num(row[this.design][0]!, row[this.design][0]! < 10 ? 2 : 1)} m over ages 0–6 h (${num(row[this.design][1]!, row[this.design][1]! < 10 ? 2 : 1)} m without the lunar-ephemeris term, which overstates the error seen from Earth). Six satellites of this design, rubidium clocks. Dashed red: LunaNet’s 40 m (marked TBC).`
             : '',
         );
       }

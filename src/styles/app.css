@@ -810,6 +810,35 @@ input[type='checkbox'] {
   color: var(--craft);
 }
 
+/* lifted clear of the line its point sits on */
+.label3d.above {
+  margin-top: -16px;
+}
+
+/* a large live figure on the stage (chapter 3's impacts, chapter 4's annual ΔV) */
+.stat {
+  top: 14px;
+  left: 14px;
+  padding: 8px 12px;
+  min-width: 150px;
+}
+
+.stat .stat-label {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.stat .stat-value {
+  font: 500 26px/1.15 var(--mono);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat .stat-note {
+  font: 10px var(--mono);
+  color: var(--text-3);
+}
+
 .toast {
   position: absolute;
   left: 50%;
@@ -891,6 +920,22 @@ dialog.attribution li {
   .legend {
     bottom: 34px;
     font-size: 11px;
+  }
+  .stat {
+    top: 50px;
+    left: 8px;
+    min-width: 0;
+    padding: 4px 8px;
+  }
+  .stat .stat-value {
+    font-size: 18px;
+  }
+  .stat .stat-note {
+    display: none;
+  }
+  /* the scale bar moves down below a live figure */
+  .stat:not([hidden]) ~ .scale-bar {
+    top: 104px;
   }
   .scale-bar {
     top: 50px;

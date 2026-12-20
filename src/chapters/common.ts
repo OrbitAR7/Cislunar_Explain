@@ -51,7 +51,9 @@ export const views = {
     // far enough that the Earth-Moon line (or the Moon's orbit) fits the view's width
     const cam = app.scene.camera;
     const halfWidth = frame === 'rotating' ? 0.9 * S : 1.25 * S;
-    const d = Math.max(1.6 * S, halfWidth / (Math.tan((cam.fov * Math.PI) / 360) * Math.min(1.4, cam.aspect)));
+    // on narrow screens, back off further so L2, L4 and L5 and their labels stay in view
+    const narrow = cam.aspect < 1 ? 1.3 : 1;
+    const d = narrow * Math.max(1.6 * S, halfWidth / (Math.tan((cam.fov * Math.PI) / 360) * Math.min(1.4, cam.aspect)));
     const dir = frame === 'earth-inertial' ? new THREE.Vector3(0, 0.85, 0.53) : new THREE.Vector3(0.03, 0.55, 0.83);
     app.scene.flyTo(target.clone().addScaledVector(dir.normalize(), d), target);
   },
@@ -62,6 +64,34 @@ export const views = {
   side(app: App, distance = 0.55): void {
     const m = moonPos(app);
     app.scene.flyTo(m.clone().add(new THREE.Vector3(0.02 * S, -0.05 * S, distance * S)), m.clone().add(new THREE.Vector3(0, -0.07 * S, 0)));
+  },
+  /**
+   * The textured Moon close up, with the Earth behind it: the camera sits on the far side
+   * of the Moon from the Earth, `distance` scene units from its centre.
+   */
+  moonClose(app: App, distance = 4.2, lift = 0.45): void {
+    const m = moonPos(app);
+    // looking back towards the Earth, which shows just above the Moon; the NRHO's
+    // perilune pass over the north pole is face-on from here
+    const dir = new THREE.Vector3(3, 0.6, 0.3).normalize();
+    app.scene.flyTo(m.clone().addScaledVector(dir, distance), m.clone().add(new THREE.Vector3(-0.6, lift, 0)));
+  },
+  /** The whole 9:2 NRHO, fitted to the view (rotating frame). */
+  orbit(app: App, margin = 1.15): void {
+    const tab = nrhoTable();
+    const box = new THREE.Box3();
+    const p = new THREE.Vector3();
+    const pts = tab.positions();
+    for (let i = 0; i <= tab.n; i++) box.expandByPoint(p.set(pts[3 * i]! * S, pts[3 * i + 2]! * S, -pts[3 * i + 1]! * S));
+    box.expandByPoint(moonPos(app));
+    const c = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const cam = app.scene.camera;
+    const tan = Math.tan((cam.fov * Math.PI) / 360);
+    const r = 0.5 * Math.max(size.y, size.x / Math.max(0.5, cam.aspect), size.z / Math.max(0.5, cam.aspect));
+    const d = (margin * r) / tan + 0.5 * size.z;
+    const dir = new THREE.Vector3(0.55, 0.12, 0.83).normalize();
+    app.scene.flyTo(c.clone().addScaledVector(dir, d), c);
   },
   above(app: App, distance = 0.6): void {
     const m = moonPos(app);

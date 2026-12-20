@@ -79,6 +79,8 @@ export class Scene {
     this.controls.minDistance = 0.05;
     this.controls.maxDistance = 2500;
     this.controls.zoomSpeed = 0.9;
+    // zoom towards what is under the cursor, so the user can get down to the Moon
+    this.controls.zoomToCursor = true;
     this.controls.addEventListener('start', () => (this.flight = null));
 
     this.labels = new Labels(container);

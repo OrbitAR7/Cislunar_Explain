@@ -57,3 +57,34 @@ describe('placement tables', () => {
     }
   });
 });
+
+describe('sampled trajectories', () => {
+  it('cover each trial every 6 hours, on the reference orbit within tens of kilometres', async () => {
+    const tracks = (await import('../src/data/stationkeeping_tracks.json')).default;
+    expect(tracks.runs.length).toBe(sk.runs.length);
+    tracks.runs.forEach((run, r) => {
+      run.trials.forEach((tr, k) => {
+        const trial = sk.runs[r]!.trials[k]! as Trial;
+        // the samples run from the start to the end of the trial
+        expect(tr.k0).toBe(0);
+        expect((tr.n - 1) * tracks.step).toBeGreaterThanOrEqual(trial.t_end - tracks.step);
+        expect(tr.tau.length).toBe(tr.n);
+        expect(tr.dev.length).toBe(3 * tr.n);
+        // deviations from the nearest point of the orbit stay bounded under control
+        let max = 0;
+        for (let i = 0; i < tr.n; i++) max = Math.max(max, Math.hypot(tr.dev[3 * i]!, tr.dev[3 * i + 1]!, tr.dev[3 * i + 2]!) * tracks.dev_unit_km);
+        expect(max).toBeGreaterThan(1);
+        expect(max).toBeLessThan(500);
+        // the nearest reference epoch follows the playback's phase (mod the period)
+        const p = new TrialPlayback(trial, T);
+        for (let i = 10; i < tr.n - 10; i += 97) {
+          const t = i * tracks.step;
+          const a = tr.tau[i]! * tracks.tau_unit;
+          const b = ((p.referencePhaseTime(t) % T) + T) % T;
+          const d = Math.min(Math.abs(a - b), T - Math.abs(a - b));
+          expect(d / T).toBeLessThan(0.02);
+        }
+      });
+    });
+  });
+});

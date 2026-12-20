@@ -28,6 +28,7 @@ class ThreeBody implements Chapter {
     'The yellow spacecraft is flying the <b>9:2 near-rectilinear halo orbit</b> (NRHO), integrated live in your browser. Its C, 3.0465, is below the L1 and L2 values, so its region is open towards both. Switch to an inertial frame to see the same orbit as it looks from outside, tracing a rosette around the Moon month after month.',
   ];
   beats = [
+    { id: 'hero', label: 'A spacecraft at the Moon' },
     { id: 'walls', label: 'Energy walls' },
     { id: 'open', label: 'Open the necks' },
     { id: 'orbit', label: 'The spacecraft' },
@@ -40,7 +41,7 @@ class ThreeBody implements Chapter {
   private C = 3.0465;
   private zvcOn = true;
   private surfOn = false;
-  private beatId: string | null = 'walls';
+  private beatId: string | null = 'hero';
   private zvc: ZeroVelocity | null = null;
   private unmount: (() => void) | null = null;
   private stepper: Dop853 | null = null;
@@ -73,7 +74,7 @@ class ThreeBody implements Chapter {
     app.scene.labels.add('Moon', () => app.scene.moon.position);
     app.scene.labels.add('Earth', () => app.scene.earth.position);
     this.reset();
-    this.beat('walls');
+    this.beat('hero');
   }
 
   private reset(): void {
@@ -103,13 +104,25 @@ class ThreeBody implements Chapter {
     const app = appRef!;
     this.beatId = id;
     this.tween = null;
-    if (id === 'walls') {
+    if (id === 'hero') {
+      // the opening shot: the textured Moon close up, the spacecraft coming through
+      // perilune over the north pole, and the Earth behind
+      app.setFrame('rotating');
+      this.zvcOn = false;
+      this.setC(this.C0);
+      app.t = nrhoTable().period / 2 - fromDays(0.9 / 24);
+      app.rateDays = 1 / 24;
+      app.playing = !prefersReducedMotion();
+      views.moonClose(app);
+    } else if (id === 'walls') {
       app.setFrame('rotating');
       this.zvcOn = true;
       this.setC(3.2);
+      app.rateDays = 1;
       views.system(app, 'rotating');
     } else if (id === 'open') {
       app.setFrame('rotating');
+      app.rateDays = 1;
       this.zvcOn = true;
       if (prefersReducedMotion()) this.setC(this.C0);
       else this.tween = { from: Math.max(this.C, 3.2), to: 2.975, start: performance.now(), dur: 9000 };
@@ -119,13 +132,18 @@ class ThreeBody implements Chapter {
       this.zvcOn = true;
       this.setC(this.C0);
       app.rateDays = 1;
-      views.moon(app, 0.75);
+      views.orbit(app);
     } else if (id === 'inertial') {
       app.setFrame('moon-inertial');
       app.rateDays = 4;
       app.playing = !prefersReducedMotion();
       views.above(app, 0.32);
     }
+  }
+
+  /** slow motion for the opening perilune pass */
+  rateScale(): number {
+    return this.beatId === 'hero' ? 0.25 : 1;
   }
 
   private setC(c: number): void {
@@ -283,7 +301,8 @@ class ThreeBody implements Chapter {
   cameraViews(app: App) {
     return [
       { label: 'Earth–Moon', go: () => views.system(app) },
-      { label: 'Moon', go: () => views.moon(app, 0.75) },
+      { label: 'Moon', go: () => views.moonClose(app) },
+      { label: 'Orbit', go: () => views.orbit(app) },
       { label: 'Side', go: () => views.side(app, 0.7) },
       { label: 'Above', go: () => views.above(app, 0.32) },
     ];

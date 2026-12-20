@@ -69,8 +69,9 @@ export class EllipseOverlay {
   readonly mesh: THREE.Mesh;
   readonly ring: FatLine;
   private readonly pts = new Float32Array((RING_N + 1) * 3);
-  constructor(color: THREE.ColorRepresentation, opacity = 1, width = 1.6) {
-    this.mesh = ellipsoidMesh(color, 0.6 * opacity);
+  /** `fill` scales the glass body only, so a low value leaves an outline that hides nothing behind it. */
+  constructor(color: THREE.ColorRepresentation, opacity = 1, width = 1.6, fill = 1) {
+    this.mesh = ellipsoidMesh(color, 0.6 * opacity * fill);
     this.ring = new FatLine(RING_N + 1, { color, width, opacity: 0.95 * opacity, additive: true });
   }
 

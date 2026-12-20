@@ -270,6 +270,7 @@ export function aboutPanel(): HTMLElement {
   <p>Values tagged <span class="tag pre">PRECOMPUTED</span> come from the packages' own runs and result files (Monte Carlo campaigns, quadrature, mixture splits). Hover or focus a tag to see where.</p>
   <h3>The model</h3>
   <p>Chapters 1 to 5 use the circular restricted three-body problem: the Earth and the Moon on circular orbits about their barycentre, and a spacecraft too small to pull on them. The real Moon's orbit is eccentric and the Sun perturbs everything, so real orbits are only close to the periodic ones shown, and real missions are designed in ephemeris models. Chapter 6's satellites fly much closer to the Moon; their orbits come from a propagation with the Moon's gravity field and the Earth and Sun from analytic ephemerides.</p>
+  <p>The three-body model has no Sun, so the sunlight on the Earth and the Moon is illustrative in every chapter: it turns once a synodic month, as the real Sun's direction does, but it is not the Sun's direction on any particular date.</p>
   <h3>Keys</h3>
   <ul>
     <li><kbd>Space</kbd> play or pause</li>

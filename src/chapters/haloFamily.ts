@@ -23,11 +23,11 @@ interface Member {
   ra: number;
 }
 
-/** Colour along the family: by stability index, from violent instability (orange) to near-neutral (blue). */
+/** Colour along the family: by stability index, from violent instability (red) to near-neutral (blue). */
 function stabilityColor(nu: number): [number, number, number] {
   const a = Math.min(1, Math.log10(Math.max(1, nu)) / Math.log10(600));
   const c1 = new THREE.Color('#7cc4ff');
-  const c2 = new THREE.Color('#ff9f5a');
+  const c2 = new THREE.Color('#ff4d7a'); // red, apart from the station's yellow
   const c = c1.lerp(c2, a);
   return [c.r, c.g, c.b];
 }
@@ -109,7 +109,7 @@ class HaloFamily implements Chapter {
     this.unmount = mount(app, this.glowLine.object, this.line.object, ...this.ghosts.map((g) => g.object), this.craft);
     app.scene.labels.add('Moon', () => app.scene.moon.position);
     app.scene.labels.add('L2', () => new THREE.Vector3(1.155683 * S, 0, 0), 'small');
-    app.scene.labels.add('station (not to scale)', () => this.craft!.position, 'craft');
+    app.scene.labels.add('station (not to scale)', () => this.craft!.position, 'craft above');
     this.f = 0;
     this.target = 0;
     this.phase = 0;
@@ -259,7 +259,7 @@ class HaloFamily implements Chapter {
 
   legend() {
     return [
-      { label: 'Current orbit, blue = near-stable, orange = unstable', color: '#7cc4ff', kind: 'line' as const },
+      { label: 'Current orbit, blue = near-stable, red = unstable', color: '#7cc4ff', kind: 'line' as const },
       { label: 'Other members of the family', color: '#7c8cff', kind: 'line' as const },
       { label: 'Station (not to scale)', color: COLORS.craft, kind: 'dot' as const },
     ];
@@ -267,7 +267,7 @@ class HaloFamily implements Chapter {
 
   cameraViews(app: App) {
     return [
-      { label: 'Moon', go: () => views.moon(app, 0.95) },
+      { label: 'Moon', go: () => views.moonClose(app) },
       { label: 'Side', go: () => views.side(app, 0.6) },
       { label: 'From Earth', go: () => fromEarth(app) },
       { label: 'Earth–Moon', go: () => views.system(app) },

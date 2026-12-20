@@ -3,6 +3,8 @@ import type { App } from '../app/App';
 import type { Chapter, LegendItem, ReadoutRow } from '../app/types';
 import { toDays } from '../physics/cr3bp';
 import { TrialPlayback, type Trial } from '../physics/stationkeeping';
+import { L_STAR_KM } from '../physics/cr3bp';
+import { StatOverlay } from '../ui/stat';
 import { FatLine } from '../scene/lines';
 import { diamond, marker } from '../scene/markers';
 import { prefersReducedMotion, S } from '../scene/Scene';
@@ -12,6 +14,19 @@ import { ci, num } from '../ui/format';
 import { checkbox, segmented, slider, snaps, type Binding } from '../ui/widgets';
 import { COLORS, mount, nrhoTable, REPO, scenePoints, views } from './common';
 import sk from '../data/stationkeeping.json';
+
+type Tracks = typeof import('../data/stationkeeping_tracks.json');
+// the 6-hourly trajectories (about 0.36 MB) load as their own chunk
+const tracksPromise: Promise<Tracks> = import('../data/stationkeeping_tracks.json').then((m) => ((m as unknown as { default?: Tracks }).default ?? m) as Tracks);
+const MAGS = [10, 50, 200] as const;
+
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+function niceKm(target: number): number {
+  const p = 10 ** Math.floor(Math.log10(target));
+  for (const m of [1, 2, 5, 10]) if (m * p >= target) return m * p;
+  return 10 * p;
+}
 
 type ErrorSet = 'gateway' | 'davis2017_low';
 type Cadence = 1 | 2 | 3;
@@ -41,7 +56,7 @@ class Stationkeeping implements Chapter {
   available = true;
   body = [
     'The NRHO is only mildly unstable: an error grows about 2.2 times per revolution. That is slow but not zero, so a spacecraft on it has to keep correcting. <i>HaloKeeping.jl</i> flies the plan published for the Gateway (Davis et al., 2022): one small burn per revolution, chosen by <b>x-axis crossing control</b> so that a perilune several revolutions ahead is crossed with no velocity along the Earth–Moon line. The spacecraft also fires <b>four momentum desaturations</b> per revolution, three around perilune and one just before the burn. Each is a small, imperfect push the controller then has to clean up.',
-    'Eight spacecraft, eight seeds of HaloKeeping’s 1,000-trial Monte Carlo, fly a year of 50 revolutions with the Gateway navigation and execution errors. Yellow flashes are burns, sized by their Δv, and amber pulses are desaturations. The spacecraft are drawn on the reference orbit at their own phase; their real deviations, a few kilometres, would not show at this scale. On this baseline the <b>desaturations set the cost</b>: alone they cost 0.75 m/s per year of the 0.84 total.',
+    'Eight spacecraft, eight seeds of HaloKeeping’s 1,000-trial Monte Carlo, fly a year of 50 revolutions with the Gateway navigation and execution errors. Yellow flashes are burns, sized by their Δv, and amber pulses are desaturations. Each spacecraft is drawn at its own deviation from the nearest point of the reference orbit, typically 15 to 60 km, magnified 200 times so the fleet can be seen to spread and be held near the orbit; the scale bar gives true size. On this baseline the <b>desaturations set the cost</b>: alone they cost 0.75 m/s per year of the 0.84 total.',
     'Where should the burn go? With injected navigation error the cheapest place is a day after perilune, at 158° true anomaly, which costs 0.91 times a burn at apolune. Near perilune itself the targeter fails and every trial was lost. Burning only every second or third revolution costs more almost everywhere.',
     'With a <b>navigation filter</b> in the loop and tracking data cut off 24 hours before each burn, 158° becomes one of the most expensive places: 1.66 times apolune. The burn is planned before the filter has seen the perilune desaturations. With a 4 hour cutoff the effect goes away.',
   ];
@@ -56,7 +71,7 @@ class Stationkeeping implements Chapter {
     { text: 'the budget by error source', href: `${REPO.hk}#findings` },
   ];
   limits =
-    'Circular restricted three-body model with x-axis crossing control only (the Gateway’s own targeter also holds the perilune time), no solar radiation pressure and no minimum burn size in the placement runs. The eight spacecraft are a sample of the 1,000 behind each mean and are played back, not computed here. Trials were exported only for a burn every revolution at apolune and at 158°; other settings show the tables alone.';
+    'Circular restricted three-body model with x-axis crossing control only (the Gateway’s own targeter also holds the perilune time), no solar radiation pressure and no minimum burn size in the placement runs. The eight spacecraft are a sample of the 1,000 behind each mean and are played back, not computed here. Their trajectories were sampled every 6 hours by re-running the same seeds with extra stops in the propagation, which moves each one’s annual ΔV by up to 1.1% from HaloKeeping’s own run; between samples the deviation is interpolated. Trials were exported only for a burn every revolution at apolune and at 158°; other settings show the tables alone.';
 
   private set: ErrorSet = 'gateway';
   private cadence: Cadence = 1;
@@ -76,6 +91,13 @@ class Stationkeeping implements Chapter {
   private chart: Chart | null = null;
   private bars: HTMLElement[] = [];
   private barNote: HTMLElement | null = null;
+  private tracks: Tracks | null = null;
+  private mag: number = 200;
+  private stat: StatOverlay | null = null;
+  private scaleBar: HTMLElement | null = null;
+  private scaleText: HTMLElement | null = null;
+  private scaleLine: HTMLElement | null = null;
+  private readonly fleetCentre = new THREE.Vector3();
 
   enter(app: App): void {
     const tab = nrhoTable();
@@ -94,13 +116,56 @@ class Stationkeeping implements Chapter {
     app.scene.labels.add('burn', () => this.burnMark!.position, 'small');
     app.scene.labels.add('desaturations', () => this.desatMarks[1]!.position, 'small');
     app.scene.labels.add('8 spacecraft', () => this.craft[0]!.position, 'craft');
+    const stage = app.scene.renderer.domElement.parentElement;
+    this.stat = new StatOverlay(stage);
+    this.scaleText = h('div');
+    this.scaleLine = h('div', { class: 'bar' });
+    this.scaleBar = h('div', { class: 'overlay scale-bar', 'aria-hidden': 'true' }, this.scaleText, this.scaleLine);
+    stage?.append(this.scaleBar);
+    void tracksPromise.then((t) => (this.tracks = t));
     this.beat('burns');
   }
 
   exit(): void {
     this.unmount?.();
     this.orbitLine?.dispose();
+    this.stat?.remove();
+    this.scaleBar?.remove();
     this.unmount = null;
+  }
+
+  /** The sampled trajectory of trial k of the current run, if exported. */
+  private track(k: number) {
+    if (!this.tracks || !this.run()) return null;
+    return this.tracks.runs.find((r) => Math.abs(r.phase - this.phase) < 1e-9)?.trials[k] ?? null;
+  }
+
+  /**
+   * Scene position of trial k at time t: the reference orbit at the epoch nearest the
+   * spacecraft, plus its deviation magnified. False if no samples cover t.
+   */
+  private sampledPosition(k: number, t: number, out: THREE.Vector3): boolean {
+    const tr = this.track(k);
+    if (!tr) return false;
+    const step = this.tracks!.step;
+    const u = t / step - tr.k0;
+    if (u < 0 || u > tr.n - 1) return false;
+    const i = Math.min(tr.n - 2, Math.floor(u));
+    const f = u - i;
+    const tu = this.tracks!.tau_unit;
+    let a = tr.tau[i]! * tu;
+    let b = tr.tau[i + 1]! * tu;
+    if (b - a > T / 2) a += T;
+    else if (a - b > T / 2) b += T;
+    const tau = a + f * (b - a);
+    nrhoTable().stateAt(((tau % T) + T) % T, this.s6);
+    const du = (this.tracks!.dev_unit_km / L_STAR_KM) * this.mag;
+    const d = (c: number) => (tr.dev[3 * i + c]! + f * (tr.dev[3 * (i + 1) + c]! - tr.dev[3 * i + c]!)) * du;
+    const x = this.s6[0]! + d(0);
+    const y = this.s6[1]! + d(1);
+    const z = this.s6[2]! + d(2);
+    out.set(x * S, z * S, -y * S);
+    return true;
   }
 
   /** The exported trials for the current settings, if any. */
@@ -148,28 +213,28 @@ class Stationkeeping implements Chapter {
       this.load(app);
       app.t = 0.3 * T;
       app.rateDays = 1;
-      views.moon(app, 0.3);
+      views.orbit(app);
     } else if (id === 'year') {
       this.phase = 0;
       this.showFilter = false;
       this.load(app);
       app.t = 0;
       app.rateDays = 4;
-      views.moon(app, 0.3);
+      views.orbit(app);
     } else if (id === 'placement') {
       this.phase = 0.65;
       this.showFilter = false;
       this.load(app);
       app.t = 0;
       app.rateDays = 4;
-      views.moon(app, 0.3);
+      views.orbit(app);
     } else if (id === 'filter') {
       this.phase = 0.65;
       this.showFilter = true;
       this.load(app);
       app.t = 0;
       app.rateDays = 4;
-      views.moon(app, 0.3);
+      views.orbit(app);
     }
     this.lastT = app.t;
     this.flashes.forEach((f) => (f.sprite.visible = false));
@@ -203,9 +268,11 @@ class Stationkeeping implements Chapter {
       const p = this.playback[k];
       c.visible = p !== undefined || k === 0;
       if (!c.visible) return;
-      const tau = p ? p.referencePhaseTime(t) : t;
-      tab.stateAt(((tau % T) + T) % T, this.s6);
-      c.position.set(this.s6[0]! * S, this.s6[2]! * S, -this.s6[1]! * S);
+      if (!(p && this.sampledPosition(k, t, c.position))) {
+        const tau = p ? p.referencePhaseTime(t) : t;
+        tab.stateAt(((tau % T) + T) % T, this.s6);
+        c.position.set(this.s6[0]! * S, this.s6[2]! * S, -this.s6[1]! * S);
+      }
       if (!p || !spawnOk) return;
       const tr = p.trial;
       for (let i = 0; i < tr.burn_times.length; i++) {
@@ -215,6 +282,7 @@ class Stationkeeping implements Chapter {
       for (const td of tr.desaturation_times) if (td > this.lastT && td <= t) this.spawn(c.position, COLORS.desat, 0.022, 0.6);
     });
     this.lastT = t;
+    this.updateOverlays(app);
     for (const f of this.flashes) {
       if (!f.sprite.visible) continue;
       f.age += dt;
@@ -226,6 +294,36 @@ class Stationkeeping implements Chapter {
       (f.sprite.material as THREE.SpriteMaterial).opacity = (1 - a) ** 1.5;
       f.sprite.scale.setScalar(f.size * (0.6 + 0.8 * a));
     }
+  }
+
+  private updateOverlays(app: App): void {
+    const n = this.playback.length;
+    if (n) {
+      const t = app.t;
+      const mean = this.playback.reduce((a, p) => a + p.annualised(t), 0) / n;
+      const mc = MC.find((r) => r.set === SET_NAME[this.set] && r.phase === this.phase && r.cadence === this.cadence);
+      this.stat?.set(
+        'Annual ΔV so far, mean of the 8',
+        t > 0 ? `${num(mean, 3)} m/s` : '—',
+        `${plural(this.playback[0]!.burnsUpTo(t), 'burn')}, ${plural(this.playback[0]!.desatsUpTo(t), 'desaturation')} each${mc?.mean ? ` · 1,000 trials: ${num(mc.mean.value, 3)}` : ''}`,
+      );
+    } else this.stat?.hide();
+    // scale bar at the fleet's centre, for the magnified deviations
+    const on = n > 0 && this.tracks !== null && this.run() !== null;
+    this.scaleBar!.hidden = !on;
+    if (!on) return;
+    this.fleetCentre.set(0, 0, 0);
+    this.craft.forEach((c) => this.fleetCentre.add(c.position));
+    this.fleetCentre.multiplyScalar(1 / this.craft.length);
+    const cam = app.scene.camera;
+    const dist = cam.position.distanceTo(this.fleetCentre);
+    const H = app.scene.renderer.domElement.clientHeight || 600;
+    const pxPerUnit = H / 2 / (dist * Math.tan((cam.fov * Math.PI) / 360));
+    const pxPerKm = (pxPerUnit * this.mag * S) / L_STAR_KM;
+    const kmBar = niceKm(70 / pxPerKm);
+    this.scaleLine!.style.width = `${(kmBar * pxPerKm).toFixed(0)}px`;
+    const label = `${num(kmBar, kmBar < 1 ? 1 : 0)} km of deviation · shown ×${num(this.mag)}`;
+    if (this.scaleText!.textContent !== label) setText(this.scaleText!, label);
   }
 
   controls(app: App, b: Binding[]): HTMLElement[] {
@@ -284,6 +382,13 @@ class Stationkeeping implements Chapter {
           ['Perilune', () => ((this.phase = 0.5), reload())],
         ],
         'Placement presets',
+      ),
+      segmented<number>(
+        'Deviations from the orbit magnified',
+        MAGS.map((m) => [m, `×${num(m)}`] as [number, string]),
+        () => this.mag,
+        (v) => ((this.mag = v), app.notify()),
+        b,
       ),
       checkbox('Show the filter-in-the-loop results (24 h cutoff)', () => this.showFilter, (v) => ((this.showFilter = v), (this.beatId = null), app.notify()), b, EKF_COLOR),
       snaps([['Skip to the end of the year', () => ((app.t = this.tEnd()), (this.lastT = app.t), app.notify())]], 'Playback'),
@@ -420,7 +525,7 @@ class Stationkeeping implements Chapter {
 
   legend(): LegendItem[] {
     return [
-      { label: 'Monte Carlo spacecraft (not to scale)', color: COLORS.craft, kind: 'dot' },
+      { label: `Monte Carlo spacecraft, deviations ×${num(this.mag)}`, color: COLORS.craft, kind: 'dot' },
       { label: 'Burn, sized by its Δv', color: COLORS.burn, kind: 'diamond' },
       { label: 'Momentum desaturation', color: COLORS.desat, kind: 'diamond' },
       { label: '9:2 NRHO', color: COLORS.orbit, kind: 'line' },
@@ -429,15 +534,12 @@ class Stationkeeping implements Chapter {
 
   /** Close to the Moon, looking at the perilune pass. */
   private perilune(app: App): void {
-    nrhoTable().stateAt(0.5 * T, this.s6);
-    const p = new THREE.Vector3(this.s6[0]! * S, this.s6[2]! * S, -this.s6[1]! * S);
-    const target = p.clone().lerp(app.scene.moon.position, 0.45);
-    app.scene.flyTo(target.clone().add(new THREE.Vector3(2.4, 0.9, 3.2)), target);
+    views.moonClose(app);
   }
 
   cameraViews(app: App) {
     return [
-      { label: 'Whole orbit', go: () => views.moon(app, 0.3) },
+      { label: 'Whole orbit', go: () => views.orbit(app) },
       { label: 'Perilune', go: () => this.perilune(app) },
       { label: 'Earth–Moon', go: () => views.system(app) },
     ];

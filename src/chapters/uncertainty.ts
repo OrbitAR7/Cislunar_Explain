@@ -7,6 +7,7 @@ import { OrbitTable } from '../physics/orbitTable';
 import { EllipseOverlay } from '../scene/ellipsoid';
 import { FatLine } from '../scene/lines';
 import { prefersReducedMotion, S } from '../scene/Scene';
+import { StatOverlay } from '../ui/stat';
 import { Chart, legendRow } from '../ui/chart';
 import { h, setText } from '../ui/dom';
 import { ci, km, num } from '../ui/format';
@@ -164,7 +165,7 @@ class Uncertainty implements Chapter {
   available = true;
   body = [
     'No spacecraft knows exactly where it is. Here navigation leaves an error of <b>10 km in position and 10 cm/s in velocity</b> on each axis, at apolune, the far end of the 9:2 NRHO. The cloud is 1,000 possible spacecraft (300 on small screens) drawn from that Gaussian error. Each one is integrated in your browser, in a background thread, with the full nonlinear three-body equations.',
-    'Near apolune the flow is gentle and the cloud stays a compact ellipsoid. Through perilune, the fast pass over the Moon, the dynamics stretch and bend it into a banana, which no Gaussian can describe. The <b>negentropy J</b> measures how far the cloud is from the Gaussian with the same mean and covariance: zero for a Gaussian, about 7.2 at the first perilune for this error. The flow preserves phase-space volume, so J is also half the log-growth of the covariance determinant, which is what the chart plots. Time slows near perilune, and the cloud is magnified to stay visible; the scale bar gives its true size.',
+    'Near apolune the flow is gentle and the cloud stays a compact ellipsoid. Through perilune, the fast pass over the Moon, the dynamics stretch and bend it into a banana, which no Gaussian can describe. The chapter opens there, paused at the first perilune, with a larger error, 100 km and 1 m/s, where the bend is plain to see; the 10 km cloud bends the same way, but at this scale it looks like a thin sliver. The <b>negentropy J</b> measures how far the cloud is from the Gaussian with the same mean and covariance: zero for a Gaussian, about 7.2 at the first perilune for this error. The flow preserves phase-space volume, so J is also half the log-growth of the covariance determinant, which is what the chart plots. Time slows near perilune, and the cloud is magnified to stay visible; the scale bar gives its true size.',
     'The overlays compare three descriptions of the same cloud. Orange is the Gaussian carried by the linearised dynamics (the state transition matrix), as an extended Kalman filter would carry it. Green is the best single Gaussian: the cloud’s own mean and covariance. Purple is a <b>31-component Gaussian mixture</b>, split at release and each component carried linearly. Against the true density at the first perilune, <i>LiouvilleMixtures.jl</i> measured the information lost (KL divergence) as 2.2×10<sup>5</sup> for the linear Gaussian, 7.22 for the best single Gaussian and 58.5 for the mixture: eight times worse than one well-fitted Gaussian, because each component is still carried linearly.',
     'Then the cloud comes back together. By the next apolune J is almost zero again: the non-Gaussianity is reversible. A filter that refits a Gaussian at perilune throws that away and locks the inflated covariance in. The last scene refits at each perilune. After the second refit, a quarter to a third of the refitted cloud passes below the lunar surface within one revolution, though the true cloud never does.',
   ];
@@ -187,7 +188,7 @@ class Uncertainty implements Chapter {
   private showLinear = false;
   private showMatched = true;
   private showMixture = false;
-  private beatId: string | null = 'release';
+  private beatId: string | null = 'perilune';
   private worker: Worker | null = null;
   private run = 0;
   private store = new Frames();
@@ -217,35 +218,44 @@ class Uncertainty implements Chapter {
   private impacted = 0;
   private readonly cov = new Float64Array(6);
   private readonly tmp = new THREE.Vector3();
+  private readonly labelPos = new THREE.Vector3();
+  private refTab: OrbitTable | null = null;
+  private readonly s6 = new Float64Array(6);
+  /** the cloud's drawn 3σ half-height, scene units */
+  private extent = LENS_EXTENT;
+  private stat: StatOverlay | null = null;
 
   enter(app: App): void {
     this.N = app.scene.lowPower ? 300 : 1000;
     const tab = new OrbitTable(data.x0, T, 1200);
+    this.refTab = tab;
     this.orbitLine = new FatLine(tab.n + 1, { color: COLORS.orbit, width: 1.4, opacity: 0.4 });
     this.orbitLine.set(scenePoints(tab.positions(), tab.n + 1), tab.n + 1);
     this.points = cloudPoints(this.N);
-    this.linMesh = new EllipseOverlay(COLORS.linear, 1, 2);
-    this.matMesh = new EllipseOverlay(COLORS.matched, 1, 2);
+    this.linMesh = new EllipseOverlay(COLORS.linear, 1, 2, 0.15);
+    this.matMesh = new EllipseOverlay(COLORS.matched, 1, 2, 0.15);
     const wmax = Math.max(...data.mixture.w);
     this.mixMeshes = data.mixture.w.map((w) => {
-      const m = new EllipseOverlay(COLORS.mixture, 0.3 + 0.6 * Math.sqrt(w / wmax), 1.2);
+      const m = new EllipseOverlay(COLORS.mixture, 0.3 + 0.6 * Math.sqrt(w / wmax), 1.2, 0.15);
       m.visible = false;
       return m;
     });
     this.unmount = mount(app, this.orbitLine.object, this.points, ...this.linMesh.objects, ...this.matMesh.objects, ...this.mixMeshes.flatMap((m) => m.objects));
     app.scene.labels.add('Moon', () => app.scene.moon.position);
-    app.scene.labels.add(`${num(this.N)} possible spacecraft`, () => this.tmp.copy(this.center).add(new THREE.Vector3(0, 0.12 * LENS_EXTENT, 0)), 'craft');
+    app.scene.labels.add(`${num(this.N)} possible spacecraft`, () => this.labelPos.copy(this.center).add(new THREE.Vector3(0, 1.3 * this.extent, 0)), 'craft');
     // scale bar on the stage
     this.scaleText = h('div');
     this.scaleLine = h('div', { class: 'bar' });
     this.scaleBar = h('div', { class: 'overlay scale-bar', 'aria-hidden': 'true' }, this.scaleText, this.scaleLine);
+    // the live figure goes before the scale bar, which moves below it on small screens
+    this.stat = new StatOverlay(app.scene.renderer.domElement.parentElement);
     app.scene.renderer.domElement.parentElement?.append(this.scaleBar);
     this.worker = new Worker(new URL('../worker/cloud.worker.ts', import.meta.url), { type: 'module' });
     this.worker.onmessage = (e: MessageEvent<FrameBatch>) => {
       if (e.data.run !== this.run) return;
       this.store.add(e.data);
     };
-    this.beat('release');
+    this.beat('perilune');
   }
 
   exit(app: App): void {
@@ -255,6 +265,7 @@ class Uncertainty implements Chapter {
     this.orbitLine?.dispose();
     [this.linMesh, this.matMesh, ...this.mixMeshes].forEach((m) => m?.dispose());
     this.scaleBar?.remove();
+    this.stat?.remove();
     this.unmount = null;
     app.tLimit = Infinity;
   }
@@ -302,11 +313,13 @@ class Uncertainty implements Chapter {
       this.showMixture = false;
       app.playing = !reduced;
     } else if (id === 'perilune') {
-      this.set(app, 1, 'release', 0.36 * T);
-      this.showLinear = true;
+      // a 100 km error, where the bend is plain to see, arriving at the first perilune
+      this.set(app, 10, 'release', 0.5 * T);
+      this.showLinear = false;
       this.showMatched = true;
       this.showMixture = false;
-      app.playing = !reduced;
+      // paused on the banana; play carries it on, unbending towards apolune
+      app.playing = false;
     } else if (id === 'mixture') {
       this.set(app, 1, 'release', 0.5 * T);
       this.showLinear = true;
@@ -389,6 +402,9 @@ class Uncertainty implements Chapter {
     app.tLimit = F.done ? this.tEnd : Math.max(F.last, this.seekT);
     if (app.t >= this.tEnd - 1e-9 && app.playing) app.playing = false;
     this.updateCloud(app, dt, false);
+    if (this.mode === 'refit' && this.cur.i >= 0)
+      this.stat?.set('Below the lunar surface', `${this.impacted} of ${num(this.N)}`, `${num((100 * this.impacted) / this.N, 1)}% of the refitted cloud, drawn red where it hit`);
+    else this.stat?.hide();
     if (this.lensPending && this.following && this.cur.i >= 0 && F.last >= app.t) this.lens(app);
     else if (this.following && !app.scene.flying) this.zoomToFit(app, dt);
     this.updateScaleBar(app);
@@ -404,8 +420,10 @@ class Uncertainty implements Chapter {
       this.linMesh!.visible = false;
       this.matMesh!.visible = false;
       this.mixMeshes.forEach((m) => (m.visible = false));
-      // before the first frame, sit at the reference state
-      const x = data.x0;
+      // before the first frame, sit at the reference state at the start time
+      const x = this.s6;
+      if (this.refTab) this.refTab.stateAt(((this.seekT % T) + T) % T, x);
+      else x.set(data.x0);
       this.cNd.set([x[0]!, x[1]!, x[2]!]);
       this.center.set(x[0]! * S, x[2]! * S, -x[1]! * S);
       return;
@@ -425,6 +443,9 @@ class Uncertainty implements Chapter {
       this.magInit = true;
     } else this.mag = Math.exp(lerp(Math.log(this.mag), Math.log(target), 1 - Math.exp(-dt * 3)));
     const m = this.mag;
+    // the label sits above the cloud: its 3σ half-height (CR3BP z is up), magnified
+    const zz = lerp(F.matched[i]![5]!, F.matched[j]![5]!, a);
+    this.extent = Math.max(0.04 * LENS_EXTENT, 3 * Math.sqrt(Math.max(0, zz)) * S * m);
     // particles
     const pos = pts.geometry.getAttribute('position') as THREE.BufferAttribute;
     const col = pts.geometry.getAttribute('pcolor') as THREE.BufferAttribute;
@@ -453,7 +474,7 @@ class Uncertainty implements Chapter {
         C[3 * k] = ci_.r;
         C[3 * k + 1] = ci_.g;
         C[3 * k + 2] = ci_.b;
-        Z[k] = 3.2;
+        Z[k] = 6;
       } else {
         C[3 * k] = cc.r * shade;
         C[3 * k + 1] = cc.g * shade;
