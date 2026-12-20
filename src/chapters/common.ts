@@ -47,12 +47,14 @@ export function earthPos(app: App, out = new THREE.Vector3()): THREE.Vector3 {
 /** Standard camera placements. */
 export const views = {
   system(app: App, frame: Frame = app.frame): void {
-    const target = frame === 'rotating' ? new THREE.Vector3(0.45 * S, 0, 0) : frame === 'moon-inertial' ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(0, 0, 0);
-    // far enough that the Earth-Moon line (or the Moon's orbit) fits the view's width
     const cam = app.scene.camera;
-    const halfWidth = frame === 'rotating' ? 0.9 * S : 1.25 * S;
-    // on narrow screens, back off further so L2, L4 and L5 and their labels stay in view
-    const narrow = cam.aspect < 1 ? 1.3 : 1;
+    const tall = cam.aspect < 1;
+    // wide screens centre on the Earth-Moon line; narrow ones centre between L3 and L2 so all five points fit
+    const target = frame === 'rotating' ? new THREE.Vector3((tall ? 0.08 : 0.45) * S, 0, 0) : new THREE.Vector3(0, 0, 0);
+    // far enough that the Earth-Moon line (or the Moon's orbit) fits the view's width
+    const halfWidth = frame === 'rotating' ? (tall ? 1.3 : 0.9) * S : 1.25 * S;
+    // on narrow screens, back off a little further so the labels stay in view
+    const narrow = tall ? 1.1 : 1;
     const d = narrow * Math.max(1.6 * S, halfWidth / (Math.tan((cam.fov * Math.PI) / 360) * Math.min(1.4, cam.aspect)));
     const dir = frame === 'earth-inertial' ? new THREE.Vector3(0, 0.85, 0.53) : new THREE.Vector3(0.03, 0.55, 0.83);
     app.scene.flyTo(target.clone().addScaledVector(dir.normalize(), d), target);
@@ -77,7 +79,8 @@ export const views = {
     app.scene.flyTo(m.clone().addScaledVector(dir, distance), m.clone().add(new THREE.Vector3(-0.6, lift, 0)));
   },
   /** The whole 9:2 NRHO, fitted to the view (rotating frame). */
-  orbit(app: App, margin = 1.15): void {
+  /** Fits the whole NRHO; with `clearLeft`, narrow screens push it right of the top-left overlays. */
+  orbit(app: App, margin = 1.15, clearLeft = false): void {
     const tab = nrhoTable();
     const box = new THREE.Box3();
     const p = new THREE.Vector3();
@@ -91,6 +94,10 @@ export const views = {
     const r = 0.5 * Math.max(size.y, size.x / Math.max(0.5, cam.aspect), size.z / Math.max(0.5, cam.aspect));
     const d = (margin * r) / tan + 0.5 * size.z;
     const dir = new THREE.Vector3(0.55, 0.12, 0.83).normalize();
+    if (clearLeft && cam.aspect < 1) {
+      const right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
+      c.addScaledVector(right, -0.3 * d * tan * cam.aspect);
+    }
     app.scene.flyTo(c.clone().addScaledVector(dir, d), c);
   },
   above(app: App, distance = 0.6): void {

@@ -109,7 +109,7 @@ class HaloFamily implements Chapter {
     this.unmount = mount(app, this.glowLine.object, this.line.object, ...this.ghosts.map((g) => g.object), this.craft);
     app.scene.labels.add('Moon', () => app.scene.moon.position);
     app.scene.labels.add('L2', () => new THREE.Vector3(1.155683 * S, 0, 0), 'small');
-    app.scene.labels.add('station (not to scale)', () => this.craft!.position, 'craft above');
+    app.scene.labels.add('station', () => this.craft!.position, 'craft above');
     this.f = 0;
     this.target = 0;
     this.phase = 0;

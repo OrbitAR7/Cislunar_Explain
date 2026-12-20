@@ -213,28 +213,28 @@ class Stationkeeping implements Chapter {
       this.load(app);
       app.t = 0.3 * T;
       app.rateDays = 1;
-      views.orbit(app);
+      views.orbit(app, 1.15, true);
     } else if (id === 'year') {
       this.phase = 0;
       this.showFilter = false;
       this.load(app);
       app.t = 0;
       app.rateDays = 4;
-      views.orbit(app);
+      views.orbit(app, 1.15, true);
     } else if (id === 'placement') {
       this.phase = 0.65;
       this.showFilter = false;
       this.load(app);
       app.t = 0;
       app.rateDays = 4;
-      views.orbit(app);
+      views.orbit(app, 1.15, true);
     } else if (id === 'filter') {
       this.phase = 0.65;
       this.showFilter = true;
       this.load(app);
       app.t = 0;
       app.rateDays = 4;
-      views.orbit(app);
+      views.orbit(app, 1.15, true);
     }
     this.lastT = app.t;
     this.flashes.forEach((f) => (f.sprite.visible = false));
@@ -539,7 +539,7 @@ class Stationkeeping implements Chapter {
 
   cameraViews(app: App) {
     return [
-      { label: 'Whole orbit', go: () => views.orbit(app) },
+      { label: 'Whole orbit', go: () => views.orbit(app, 1.15, true) },
       { label: 'Perilune', go: () => this.perilune(app) },
       { label: 'Earth–Moon', go: () => views.system(app) },
     ];

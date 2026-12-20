@@ -404,6 +404,7 @@ class Uncertainty implements Chapter {
     this.updateCloud(app, dt, false);
     if (this.mode === 'refit' && this.cur.i >= 0)
       this.stat?.set('Below the lunar surface', `${this.impacted} of ${num(this.N)}`, `${num((100 * this.impacted) / this.N, 1)}% of the refitted cloud, drawn red where it hit`);
+    else if (this.cur.i < 0) this.stat?.set('Integrating the cloud', `${num(this.N)} spacecraft`, 'in a background thread; the scene appears in a few seconds');
     else this.stat?.hide();
     if (this.lensPending && this.following && this.cur.i >= 0 && F.last >= app.t) this.lens(app);
     else if (this.following && !app.scene.flying) this.zoomToFit(app, dt);
