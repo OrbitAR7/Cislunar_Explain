@@ -25,13 +25,13 @@ const dataPromise: Promise<NavData> = import('../data/navigation.json').then((m)
 
 const SRC = 'HaloKeeping.jl (export/julia/export_navigation.jl)';
 const C = {
-  tracked: '#34d399',
-  cutoff: '#ff9f5a',
-  gap: '#ff6b85',
-  idle: '#56617f',
-  ellipsoid: '#9ad7ff',
-  beam: '#e8ecf8',
-  vel: '#c79bff',
+  tracked: '#8bb596',
+  cutoff: '#d0a06a',
+  gap: '#c8705c',
+  idle: '#6b7177',
+  ellipsoid: '#a3c0cf',
+  beam: '#dedcd7',
+  vel: '#ad9cc2',
 };
 const STATION_NAME = ['Goldstone', 'Madrid', 'Canberra'];
 const SCHEDULE_NAME: Record<Schedule, string> = {
@@ -60,11 +60,10 @@ type Status = { kind: 'pass'; pass: Pass } | { kind: 'cutoff'; hours: number } |
 class Navigation implements Chapter {
   id = 'navigation';
   title = 'Navigation';
-  available = true;
   body = [
     'Stationkeeping needs to know where the spacecraft is. On the NRHO that knowledge comes from the ground: the Deep Space Network’s antennas at Goldstone, Madrid and Canberra measure the <b>range</b> and <b>range rate</b> to the spacecraft as the Earth turns. A <b>Kalman filter</b> (an EKF) merges those measurements with the orbit’s dynamics into an estimate and a covariance, how sure it is. <i>HaloKeeping.jl</i> flies its stationkeeping loop with this filter in it, using the tracking model Newman and Davis published for the Gateway: 1 m range and 0.1 mm/s range-rate noise, and a range bias for each pass.',
     'The glass ellipsoid riding the spacecraft is the filter’s 3σ position uncertainty, magnified so it can be seen. It shrinks while a station tracks, grows while nothing does, and swells through perilune, where the dynamics stretch any error. Each desaturation is an unmeasured push, so the filter’s velocity uncertainty jumps.',
-    'Operations plan each burn from data that stop some time before it: a <b>24 hour data cutoff</b>. With the burn at apolune that costs little. Move the burn to a day after perilune, the cheapest place when errors are injected in the last chapter, and the cutoff falls just after perilune. The filter then has to predict through the perilune desaturations it has not measured: its velocity error at the burn is about 11 mm/s per axis instead of 3.3. That is why the burn there costs 1.66 times one at apolune. With a 4 hour cutoff the penalty goes away.',
+    'Operations plan each burn from data that stop some time before it: a <b>24 hour data cutoff</b>. With the burn at apolune that costs little. Move the burn to a day after perilune, the cheapest place when errors are injected in the scene on stationkeeping, and the cutoff falls just after perilune. The filter then has to predict through the perilune desaturations it has not measured: its velocity error at the burn is about 11 mm/s per axis instead of 3.3. That is why the burn there costs 1.66 times one at apolune. With a 4 hour cutoff the penalty goes away.',
   ];
   beats = [
     { id: 'tracking', label: 'Tracking from the ground' },
@@ -122,7 +121,7 @@ class Navigation implements Chapter {
     this.stations = STATION_NAME.map(() => marker('#ffffff', 0.016, 0.9));
     this.ellipse = new EllipseOverlay(C.ellipsoid, 1, 1.6);
     this.unmount = mount(app, this.orbitLine.object, this.beam.object, this.craft, this.burnMark, ...this.desatMarks, ...this.stations, ...this.ellipse.objects);
-    app.scene.labels.add('Moon', () => app.scene.moon.position);
+    app.scene.labels.add('Moon', () => app.scene.moon.position, '', { radius: () => 0.46 });
     app.scene.labels.add('spacecraft', () => (this.trial ? this.craftPos : null), 'craft');
     app.scene.labels.add('burn', () => (this.trial ? this.burnMark!.position : null), 'small');
     // a station's label shows only while the station faces the camera

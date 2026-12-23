@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-# Stationkeeping on the 9:2 NRHO, for chapter 4, from HaloKeeping.jl.
+# Stationkeeping on the 9:2 NRHO, from HaloKeeping.jl.
 #
 #     julia --project=export/julia -t auto export/julia/export_stationkeeping.jl
 #
@@ -25,7 +25,7 @@
 #     reference orbit (HaloKeeping's nearest_epoch), so drift along the orbit is a
 #     change of phase, not a deviation;
 #     The 6-hourly samples go to src/data/stationkeeping_tracks.json, which the
-#     app loads only for chapter 4: per trial, the index of the first sample on the
+#     app loads only when a step needs it: per trial, the index of the first sample on the
 #     grid k * 6 h, the reference epoch nearest the spacecraft (mod T) in units of
 #     1e-5, and the deviation from it in units of 0.1 km, as integers;
 #   - the placement tables, parsed from results/rows/placement_linear.md,

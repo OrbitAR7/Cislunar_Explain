@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-# Uncertainty on the 9:2 NRHO, for chapter 3, from LiouvilleMixtures.jl.
+# Uncertainty on the 9:2 NRHO, from LiouvilleMixtures.jl.
 #
 #     julia --project=export/julia -t auto export/julia/export_uncertainty.jl
 #

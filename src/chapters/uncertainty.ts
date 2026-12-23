@@ -162,10 +162,9 @@ function cloudPoints(capacity: number): THREE.Points {
 class Uncertainty implements Chapter {
   id = 'uncertainty';
   title = 'Uncertainty on the NRHO';
-  available = true;
   body = [
     'No spacecraft knows exactly where it is. Here navigation leaves an error of <b>10 km in position and 10 cm/s in velocity</b> on each axis, at apolune, the far end of the 9:2 NRHO. The cloud is 1,000 possible spacecraft (300 on small screens) drawn from that Gaussian error. Each one is integrated in your browser, in a background thread, with the full nonlinear three-body equations.',
-    'Near apolune the flow is gentle and the cloud stays a compact ellipsoid. Through perilune, the fast pass over the Moon, the dynamics stretch and bend it into a banana, which no Gaussian can describe. The chapter opens there, paused at the first perilune, with a larger error, 100 km and 1 m/s, where the bend is plain to see; the 10 km cloud bends the same way, but at this scale it looks like a thin sliver. The <b>negentropy J</b> measures how far the cloud is from the Gaussian with the same mean and covariance: zero for a Gaussian, about 7.2 at the first perilune for this error. The flow preserves phase-space volume, so J is also half the log-growth of the covariance determinant, which is what the chart plots. Time slows near perilune, and the cloud is magnified to stay visible; the scale bar gives its true size.',
+    'Near apolune the flow is gentle and the cloud stays a compact ellipsoid. Through perilune, the fast pass over the Moon, the dynamics stretch and bend it into a banana, which no Gaussian can describe. The scene opens there, paused at the first perilune, with a larger error, 100 km and 1 m/s, where the bend is plain to see; the 10 km cloud bends the same way, but at this scale it looks like a thin sliver. The <b>negentropy J</b> measures how far the cloud is from the Gaussian with the same mean and covariance: zero for a Gaussian, about 7.2 at the first perilune for this error. The flow preserves phase-space volume, so J is also half the log-growth of the covariance determinant, which is what the chart plots. Time slows near perilune, and the cloud is magnified to stay visible; the scale bar gives its true size.',
     'The overlays compare three descriptions of the same cloud. Orange is the Gaussian carried by the linearised dynamics (the state transition matrix), as an extended Kalman filter would carry it. Green is the best single Gaussian: the cloud’s own mean and covariance. Purple is a <b>31-component Gaussian mixture</b>, split at release and each component carried linearly. Against the true density at the first perilune, <i>LiouvilleMixtures.jl</i> measured the information lost (KL divergence) as 2.2×10<sup>5</sup> for the linear Gaussian, 7.22 for the best single Gaussian and 58.5 for the mixture: eight times worse than one well-fitted Gaussian, because each component is still carried linearly.',
     'Then the cloud comes back together. By the next apolune J is almost zero again: the non-Gaussianity is reversible. A filter that refits a Gaussian at perilune throws that away and locks the inflated covariance in. The last scene refits at each perilune. After the second refit, a quarter to a third of the refitted cloud passes below the lunar surface within one revolution, though the true cloud never does.',
   ];
@@ -241,7 +240,7 @@ class Uncertainty implements Chapter {
       return m;
     });
     this.unmount = mount(app, this.orbitLine.object, this.points, ...this.linMesh.objects, ...this.matMesh.objects, ...this.mixMeshes.flatMap((m) => m.objects));
-    app.scene.labels.add('Moon', () => app.scene.moon.position);
+    app.scene.labels.add('Moon', () => app.scene.moon.position, '', { radius: () => 0.46 });
     app.scene.labels.add(`${num(this.N)} possible spacecraft`, () => this.labelPos.copy(this.center).add(new THREE.Vector3(0, 1.3 * this.extent, 0)), 'craft');
     // scale bar on the stage
     this.scaleText = h('div');
@@ -633,7 +632,7 @@ class Uncertainty implements Chapter {
         key = k2;
         chart.setDomain([0, top], Array.from({ length: Math.round(top / step) + 1 }, (_, q) => q * step), [0, xmax]);
       }
-      const series = [{ x: GH_T.map((t) => t / T), y: gh, color: '#c3cbe6', width: 1.4, dash: '4 3', label: 'exact' }];
+      const series = [{ x: GH_T.map((t) => t / T), y: gh, color: '#c9c7c0', width: 1.4, dash: '4 3', label: 'exact' }];
       if (refit) for (const r of [0.5, 1.5]) series.push({ x: [r, r], y: [0, top], color: COLORS.desat, width: 1, dash: '2 3', label: 'refit' });
       const n = this.cur.i + 1;
       const stride = Math.max(1, Math.ceil(n / 160));
@@ -655,7 +654,7 @@ class Uncertainty implements Chapter {
       chart.svg,
       legendRow([
         { label: 'cloud (live)', color: COLORS.cloud, dot: true },
-        { label: 'exact (precomputed)', color: '#c3cbe6', dash: true },
+        { label: 'exact (precomputed)', color: '#c9c7c0', dash: true },
         ...(this.mode === 'refit' ? [{ label: 'refit', color: COLORS.desat, dash: true }] : []),
       ]),
       note,

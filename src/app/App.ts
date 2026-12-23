@@ -1,6 +1,6 @@
 import { fromDays, toDays, type Frame } from '../physics/cr3bp';
 import { prefersReducedMotion, Scene } from '../scene/Scene';
-import type { Chapter } from './types';
+import type { Step, Stop } from './types';
 
 /** Simulation rates, in days of simulated time per second of real time. */
 export const RATES: { days: number; label: string }[] = [
@@ -12,11 +12,13 @@ export const RATES: { days: number; label: string }[] = [
 
 type Listener = () => void;
 
-/** Application state: the simulation clock, the current chapter and the scene. */
+/** Application state: the simulation clock, the current step, what is on the stage, and the scene. */
 export class App {
   readonly scene: Scene;
-  readonly chapters: Chapter[];
-  chapterIndex = -1;
+  readonly steps: Step[];
+  index = -1;
+  /** the step's full scene is on the stage in place of its simple one */
+  full = false;
   /** simulation time, nondimensional (1 unit ≈ 4.34 days) */
   t = 0;
   rateDays = 1;
@@ -28,14 +30,19 @@ export class App {
   private uiTimer = 0;
   frameTimes: number[] = [];
 
-  constructor(stage: HTMLElement, chapters: Chapter[]) {
+  constructor(stage: HTMLElement, steps: Step[]) {
     this.scene = new Scene(stage);
-    this.chapters = chapters;
+    this.steps = steps;
     if (prefersReducedMotion()) this.playing = false;
   }
 
-  get chapter(): Chapter | null {
-    return this.chapters[this.chapterIndex] ?? null;
+  get step(): Step | null {
+    return this.steps[this.index] ?? null;
+  }
+
+  /** What is on the stage: the step, or its full scene. */
+  get chapter(): Stop | null {
+    return (this.full ? this.step?.full : null) ?? this.step;
   }
 
   subscribe(fn: Listener): void {
@@ -71,24 +78,25 @@ export class App {
     return toDays(this.t);
   }
 
-  goTo(index: number): void {
-    const next = this.chapters[index];
-    if (!next || !next.available) return;
+  goTo(index: number, full = false): void {
+    const step = this.steps[index];
+    if (!step) return;
     this.chapter?.exit(this);
-    this.scene.labels.root.replaceChildren();
-    this.chapterIndex = index;
+    this.scene.labels.clear();
+    this.index = index;
+    this.full = full && !!step.full;
     this.t = 0;
     this.tLimit = Infinity;
     this.scene.frame = 'rotating';
     this.scene.earthPhase = 0;
     this.scene.moonAxes = null;
     this.scene.setFollow(null);
-    next.enter(this);
+    this.chapter!.enter(this);
     this.notify();
   }
 
-  restartChapter(): void {
-    this.goTo(this.chapterIndex);
+  restart(): void {
+    this.goTo(this.index, this.full);
   }
 
   start(): void {

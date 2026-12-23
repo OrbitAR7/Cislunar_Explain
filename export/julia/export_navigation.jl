@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-# Navigation on the 9:2 NRHO, for chapter 5, from HaloKeeping.jl.
+# Navigation on the 9:2 NRHO, from HaloKeeping.jl.
 #
 #     julia --project=export/julia -t auto export/julia/export_navigation.jl
 #

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 let glow: THREE.Texture | null = null;
 
-/** A soft round glow (canvas-generated). */
+/** A round dot with a faint soft edge (canvas-generated). */
 export function glowTexture(): THREE.Texture {
   if (glow) return glow;
   const c = document.createElement('canvas');
@@ -10,8 +10,9 @@ export function glowTexture(): THREE.Texture {
   const g = c.getContext('2d')!;
   const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.18, 'rgba(255,255,255,0.85)');
-  grd.addColorStop(0.45, 'rgba(255,255,255,0.22)');
+  grd.addColorStop(0.2, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.27, 'rgba(255,255,255,0.16)');
+  grd.addColorStop(0.5, 'rgba(255,255,255,0.05)');
   grd.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grd;
   g.fillRect(0, 0, 64, 64);
@@ -20,7 +21,7 @@ export function glowTexture(): THREE.Texture {
   return glow;
 }
 
-/** A glowing point of constant screen size (size as a fraction of the view height). */
+/** A dot of constant screen size (size as a fraction of the view height). */
 export function marker(color: THREE.ColorRepresentation, size = 0.03, opacity = 1): THREE.Sprite {
   const m = new THREE.SpriteMaterial({
     map: glowTexture(),
@@ -29,7 +30,7 @@ export function marker(color: THREE.ColorRepresentation, size = 0.03, opacity = 
     transparent: true,
     opacity,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    toneMapped: false,
   });
   const s = new THREE.Sprite(m);
   s.scale.setScalar(size);
@@ -82,7 +83,7 @@ export function station(): THREE.Group {
     wing.position.set(1.8, 0, s * 3.2);
     g.add(wing);
   }
-  const halo = marker(0xffe066, 0.035, 0.55);
+  const halo = marker(0xe6a15c, 0.03, 0.4);
   g.add(halo);
   return g;
 }

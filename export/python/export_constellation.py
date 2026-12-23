@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A navigation constellation for the Moon, for chapter 6.
+"""A navigation constellation for the Moon.
 
     python3 -m venv export/python/.venv
     export/python/.venv/bin/pip install -r export/python/requirements.txt

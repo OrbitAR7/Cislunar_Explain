@@ -1,6 +1,6 @@
 #!/usr/bin/env julia
 # The Earth-Moon system, the southern L2 halo family and the 9:2 NRHO reference
-# orbit, for chapters 1 and 2, and reference trajectories to test the browser's
+# orbit, and reference trajectories to test the browser's
 # integrator against.
 #
 #     julia --project=export/julia export/julia/export_orbits.jl

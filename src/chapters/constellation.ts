@@ -19,21 +19,21 @@ const dataPromise: Promise<CData> = import('../data/constellation.json').then((m
 
 const SRC = 'lunar-gnss-sim (export/python/export_constellation.py)';
 const SRC_ODTS = 'lunar-odts (export/python/export_constellation.py)';
-const PLANE_COLORS = ['#7cc4ff', '#c79bff', '#ff9f5a', '#34d399'];
-const USER_COLOR = '#ffe066';
-const BEAM_COLOR = '#e8ecf8';
+const PLANE_COLORS = ['#8fb4cf', '#ad9cc2', '#d0a06a', '#8bb596'];
+const USER_COLOR = '#e6a15c';
+const BEAM_COLOR = '#dedcd7';
 const DESIGN_NAME: Record<Design, string> = { s_elfo: '12 in elliptical orbits', clfo: '24 in circular orbits' };
 
 /** Tracking architectures of lunar-odts, with plain names. A3 alone is left out: its number is a datum artefact. */
 const ARCHS: { key: string; name: string; short: string; color: string; dash?: string }[] = [
-  { key: 'A1', name: 'Earth ground stations (DSN)', short: 'Earth', color: '#7cc4ff' },
-  { key: 'A2', name: 'GPS received at the Moon', short: 'GPS', color: '#c79bff' },
-  { key: 'A2 (10 dB)', name: 'GPS, 10 dB weaker signal', short: 'GPS −10 dB', color: '#c79bff', dash: '4 3' },
-  { key: 'A4', name: 'a station near the south pole', short: 'Polar station', color: '#ff9f5a' },
-  { key: 'A1+A3', name: 'Earth stations and crosslinks', short: 'Earth + links', color: '#34d399' },
-  { key: 'A2+A3', name: 'GPS and crosslinks', short: 'GPS + links', color: '#ffe066' },
-  { key: 'A3+A4', name: 'polar station and crosslinks', short: 'Polar + links', color: '#ff6b85' },
-  { key: 'A1+A2+A3+A4', name: 'all four together', short: 'All four', color: '#e8ecf8' },
+  { key: 'A1', name: 'Earth ground stations (DSN)', short: 'Earth', color: '#8fb4cf' },
+  { key: 'A2', name: 'GPS received at the Moon', short: 'GPS', color: '#ad9cc2' },
+  { key: 'A2 (10 dB)', name: 'GPS, 10 dB weaker signal', short: 'GPS −10 dB', color: '#ad9cc2', dash: '4 3' },
+  { key: 'A4', name: 'a station near the south pole', short: 'Polar station', color: '#d0a06a' },
+  { key: 'A1+A3', name: 'Earth stations and crosslinks', short: 'Earth + links', color: '#8bb596' },
+  { key: 'A2+A3', name: 'GPS and crosslinks', short: 'GPS + links', color: '#e6a15c' },
+  { key: 'A3+A4', name: 'polar station and crosslinks', short: 'Polar + links', color: '#c8705c' },
+  { key: 'A1+A2+A3+A4', name: 'all four together', short: 'All four', color: '#dedcd7' },
 ];
 
 const SITE_KEYS: [number, string][] = [
@@ -46,12 +46,11 @@ const SITE_KEYS: [number, string][] = [
 class Constellation implements Chapter {
   id = 'constellation';
   title = 'A navigation constellation for the Moon';
-  available = true;
   body = [
     'Missions are heading for the Moon’s south pole, and they will need to know where they are without waiting on Earth. One answer is a small satellite navigation system around the Moon. <i>lunar-gnss-sim</i> builds two example designs from a public trade study (arXiv:2510.16030) and propagates them with the Moon’s gravity field to degree 3 and the pulls of the Earth and the Sun: <b>12 satellites in elliptical frozen orbits</b> (55°, 24 hours) and <b>24 in circular orbits</b> (39.2°, 12 hours).',
     'The elliptical orbits put apolune over the south pole, and a satellite moves slowly there, so each one spends most of its day above the southern hemisphere. Their eccentricity is “frozen”: the Earth’s pull keeps apolune over the south for months without burns, provided the inclination is measured from the Earth–Moon orbit plane, not the lunar equator.',
     'A receiver needs four satellites in view to fix its position and clock. The <b>dilution of precision</b> (DOP) says how much the geometry magnifies ranging errors into position errors; the browser computes it live from the satellites in view of the user, above a 5° mask. At the south pole the elliptical design keeps 9 to 11 satellites in view with a PDOP near 2; at the north pole it gives nothing. The circular design covers the whole Moon, but more thinly at the poles.',
-    'The satellites must also know their own orbits and clocks. <i>lunar-odts</i> asks how well, as the <b>signal-in-space error</b> (SISE), for six-satellite versions of the two designs under four ways of tracking them: Earth stations (the same Deep Space Network measurements as the last chapter), GPS received at lunar distance, crosslinks between the satellites, and a station near the south pole. Most combinations stay well under the 40 m in the LunaNet standard (marked TBC there).',
+    'The satellites must also know their own orbits and clocks. <i>lunar-odts</i> asks how well, as the <b>signal-in-space error</b> (SISE), for six-satellite versions of the two designs under four ways of tracking them: Earth stations (the same Deep Space Network measurements as in the scene on navigation), GPS received at lunar distance, crosslinks between the satellites, and a station near the south pole. Most combinations stay well under the 40 m in the LunaNet standard (marked TBC there).',
   ];
   beats = [
     { id: 'south', label: 'Coverage of the south pole' },
@@ -342,15 +341,15 @@ class Constellation implements Chapter {
     };
     const R = 70;
     const sky = svgEl('svg', { viewBox: '-90 -86 180 172', width: '100%', style: 'max-width: 220px; display: block; margin: 0 auto', class: 'chart sky-plot', role: 'img', 'aria-label': 'Sky plot of the satellites seen by the user' });
-    for (const el of [0, 30, 60]) sky.append(svgEl('circle', { cx: 0, cy: 0, r: (R * (90 - el)) / 90, fill: 'none', stroke: '#2b3550', 'stroke-width': 1 }));
-    sky.append(svgEl('circle', { cx: 0, cy: 0, r: (R * 85) / 90, fill: 'none', stroke: '#56617f', 'stroke-width': 1, 'stroke-dasharray': '3 3' }));
+    for (const el of [0, 30, 60]) sky.append(svgEl('circle', { cx: 0, cy: 0, r: (R * (90 - el)) / 90, fill: 'none', stroke: '#3d4144', 'stroke-width': 1 }));
+    sky.append(svgEl('circle', { cx: 0, cy: 0, r: (R * 85) / 90, fill: 'none', stroke: '#6b7177', 'stroke-width': 1, 'stroke-dasharray': '3 3' }));
     for (const [t, x, y] of [
       ['N', 0, -R - 6],
       ['E', R + 8, 3],
       ['S', 0, R + 12],
       ['W', -R - 8, 3],
     ] as [string, number, number][]) {
-      const tx = svgEl('text', { x, y, 'text-anchor': 'middle', fill: '#8f9bc0', 'font-size': 9 });
+      const tx = svgEl('text', { x, y, 'text-anchor': 'middle', fill: '#959ba2', 'font-size': 9 });
       tx.textContent = t;
       sky.append(tx);
     }
@@ -434,8 +433,8 @@ class Constellation implements Chapter {
       if (k1 !== skyKey) {
         skyKey = k1;
         const series: Series[] = [
-          { x: [0, 48], y: [6, 6], color: '#56617f', width: 1, dash: '3 3', label: 'PDOP 6' },
-          { x: hrs, y: s.nvis, color: '#8f9bc0', width: 1.1, label: 'in view' },
+          { x: [0, 48], y: [6, 6], color: '#6b7177', width: 1, dash: '3 3', label: 'PDOP 6' },
+          { x: hrs, y: s.nvis, color: '#959ba2', width: 1.1, label: 'in view' },
           { x: hrs, y: s.pdop.map((p) => (Number.isFinite(p) ? Math.min(p, 12) : NaN)), color: USER_COLOR, width: 1.6, label: 'PDOP', gaps: true },
         ];
         pdopChart.draw(series);
@@ -445,7 +444,7 @@ class Constellation implements Chapter {
       if (sk !== siseKey) {
         siseKey = sk;
         const bins = this.data.sise.age_bins[this.design] as Record<string, number[][]>;
-        const series: Series[] = [{ x: [0, 24], y: [40, 40], color: '#ff6b85', width: 1, dash: '4 3', label: '40 m (marked TBC)' }];
+        const series: Series[] = [{ x: [0, 24], y: [40, 40], color: '#c8705c', width: 1, dash: '4 3', label: '40 m (marked TBC)' }];
         for (const a of ARCHS) {
           const rows = bins[a.key];
           if (!rows) continue;
@@ -474,7 +473,7 @@ class Constellation implements Chapter {
         pdopChart.svg,
         legendRow([
           { label: 'PDOP (capped at 12)', color: USER_COLOR },
-          { label: 'satellites in view', color: '#8f9bc0' },
+          { label: 'satellites in view', color: '#959ba2' },
         ]),
       ),
       h(

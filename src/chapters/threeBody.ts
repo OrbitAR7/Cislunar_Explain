@@ -19,13 +19,12 @@ const TRAIL_MAX = 1400; // about 116 days
 class ThreeBody implements Chapter {
   id = 'three-body';
   title = 'The three-body problem';
-  available = true;
   frames = true;
   body = [
     'A spacecraft near the Moon is pulled by both the Earth and the Moon. The <b>circular restricted three-body problem</b> keeps just that: the two bodies circle their common centre of mass once every 27.3 days, and the spacecraft is too small to pull back.',
     'Viewed in a frame that turns with them, the Earth and the Moon stand still, and so do five balance points, <b>L1 to L5</b>, where gravity and the centrifugal pull cancel. In this frame one quantity is conserved: the <b>Jacobi constant C</b>, an energy measured in the turning frame.',
-    'For a given C, some places are out of reach, because getting there would need a negative kinetic energy. The red shading marks those forbidden regions, and their edges are the <b>zero-velocity curves</b>. Lower C means more energy, and the walls open first at L1, then at L2, L3, and finally L4 and L5.',
-    'The yellow spacecraft is flying the <b>9:2 near-rectilinear halo orbit</b> (NRHO), integrated live in your browser. Its C, 3.0465, is below the L1 and L2 values, so its region is open towards both. Switch to an inertial frame to see the same orbit as it looks from outside, tracing a rosette around the Moon month after month.',
+    'For a given C, some places are out of reach, because getting there would need a negative kinetic energy. The shading marks those forbidden regions, and their edges are the <b>zero-velocity curves</b>. Lower C means more energy, and the walls open first at L1, then at L2, L3, and finally L4 and L5.',
+    'The orange spacecraft is flying the <b>9:2 near-rectilinear halo orbit</b> (NRHO), integrated live in your browser. Its C, 3.0465, is below the L1 and L2 values, so its region is open towards both. Switch to an inertial frame to see the same orbit as it looks from outside, tracing a rosette around the Moon month after month.',
   ];
   beats = [
     { id: 'hero', label: 'A spacecraft at the Moon' },
@@ -71,8 +70,8 @@ class ThreeBody implements Chapter {
     this.unmount = mount(app, this.zvc.group, this.orbitLine.object, this.trailLine.object, this.craft, ...this.lp);
     LP.forEach((p, i) => app.scene.labels.add(p.name, () => this.lp[i]!.position, 'small'));
     app.scene.labels.add('spacecraft', () => this.craft!.position, 'craft');
-    app.scene.labels.add('Moon', () => app.scene.moon.position);
-    app.scene.labels.add('Earth', () => app.scene.earth.position);
+    app.scene.labels.add('Moon', () => app.scene.moon.position, '', { radius: () => 0.46 });
+    app.scene.labels.add('Earth', () => app.scene.earth.position, '', { radius: () => 1.66 });
     this.reset();
     this.beat('hero');
   }
@@ -283,7 +282,7 @@ class ThreeBody implements Chapter {
           : 'In the Earth-centred inertial frame the Moon circles the Earth, and the spacecraft’s trail rides along with it in small loops.';
     const walls =
       app.frame === 'rotating' && this.zvcOn
-        ? ` Forbidden regions for Jacobi constant ${num(this.C, 4)} are shaded red${this.C > C_OF.L1! ? ', closing off separate regions around the Earth and the Moon' : ''}.`
+        ? ` Forbidden regions for Jacobi constant ${num(this.C, 4)} are shaded${this.C > C_OF.L1! ? ', closing off separate regions around the Earth and the Moon' : ''}.`
         : '';
     return `${where}${walls} The spacecraft is ${km(moonDistance(s) * L_STAR_KM)} from the Moon on the 9:2 near-rectilinear halo orbit.`;
   }

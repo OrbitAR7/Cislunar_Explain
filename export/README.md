@@ -19,7 +19,7 @@ julia --project=export/julia -t auto export/julia/export_stationkeeping.jl  # a 
 julia --project=export/julia -t auto export/julia/export_navigation.jl      # under a minute
 ```
 
-Chapter 6 comes from two Python repositories. `python/requirements.txt` pins
+The navigation satellites come from two Python repositories. `python/requirements.txt` pins
 [lunar-gnss-sim](https://github.com/OrbitAR7/lunar-gnss-sim) (package `lunarnav`) at 9178022.
 The script also reads committed result files from local clones of lunar-gnss-sim at 9178022
 and [lunar-odts](https://github.com/OrbitAR7/lunar-odts) at 87925e4, and stops if a clone is at

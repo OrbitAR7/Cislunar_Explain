@@ -1,5 +1,5 @@
 /**
- * Particle clouds, Gaussians and mixtures on the CR3BP, for the uncertainty chapter.
+ * Particle clouds, Gaussians and mixtures on the CR3BP, for the scene on uncertainty.
  * The quantities follow LiouvilleMixtures.jl: negentropy J = ½ ln det Σ_t − ½ ln det P₀ for a
  * volume-preserving flow, a linear (STM) Gaussian, and mixture components propagated by their
  * own mean and state transition matrix.

@@ -57,7 +57,7 @@ export class Chart {
     this.svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', class: 'chart', role: 'img', 'aria-label': title });
     this.plot = el('g');
     this.dyn = el('g');
-    this.cursor = el('line', { stroke: '#e8ecf8', 'stroke-width': 1, 'stroke-dasharray': '2 3', opacity: 0.7 });
+    this.cursor = el('line', { stroke: '#dedcd7', 'stroke-width': 1, 'stroke-dasharray': '2 3', opacity: 0.7 });
     this.svg.append(this.plot, this.dyn, this.cursor);
     this.axes();
   }

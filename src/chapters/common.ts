@@ -22,18 +22,18 @@ export const REPO = {
 };
 
 export const COLORS = {
-  orbit: '#7cc4ff',
-  craft: '#ffe066',
-  lpoint: '#c3cbe6',
-  forbidden: '#ff6b85',
-  family: '#7c8cff',
-  cloud: '#9ad7ff',
-  linear: '#ff9f5a',
-  matched: '#34d399',
-  mixture: '#c79bff',
-  impact: '#ff4d5e',
-  burn: '#ffe066',
-  desat: '#ffb454',
+  orbit: '#8fb4cf',
+  craft: '#e6a15c',
+  lpoint: '#c9c7c0',
+  forbidden: '#c8705c',
+  family: '#8492b8',
+  cloud: '#a3c0cf',
+  linear: '#d0a06a',
+  matched: '#8bb596',
+  mixture: '#ad9cc2',
+  impact: '#cf5f50',
+  burn: '#e6a15c',
+  desat: '#c9b27c',
 };
 
 /** The Moon's and Earth's scene positions in the current frame (at the app's time). */

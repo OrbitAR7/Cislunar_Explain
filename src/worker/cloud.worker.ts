@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 /**
- * Integrates the uncertainty chapter off the main thread: a particle cloud drawn from the
+ * Integrates the scene on uncertainty off the main thread: a particle cloud drawn from the
  * prior, the linearly propagated Gaussian, and (for the s = 1 prior) the 31-component mixture,
  * on a frame grid that is dense near perilune. Optionally refits a Gaussian to the cloud at
  * given epochs and redraws the particles from it. A new request supersedes the old one.

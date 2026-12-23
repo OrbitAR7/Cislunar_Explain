@@ -26,8 +26,8 @@ interface Member {
 /** Colour along the family: by stability index, from violent instability (red) to near-neutral (blue). */
 function stabilityColor(nu: number): [number, number, number] {
   const a = Math.min(1, Math.log10(Math.max(1, nu)) / Math.log10(600));
-  const c1 = new THREE.Color('#7cc4ff');
-  const c2 = new THREE.Color('#ff4d7a'); // red, apart from the station's yellow
+  const c1 = new THREE.Color('#8fb4cf');
+  const c2 = new THREE.Color('#c8705c'); // red, apart from the station's orange
   const c = c1.lerp(c2, a);
   return [c.r, c.g, c.b];
 }
@@ -35,11 +35,10 @@ function stabilityColor(nu: number): [number, number, number] {
 class HaloFamily implements Chapter {
   id = 'halo-family';
   title = 'The halo family';
-  available = true;
   body = [
     'Near L2 there are orbits that come back to where they started: periodic orbits of the three-body problem. They come in families. Starting from small planar loops around L2 and following them as they grow, at one size the loops tip out of the plane and become <b>halo orbits</b>, which circle L2 when seen from the Earth.',
     'Follow the halo family further and the orbits lean towards the Moon and stretch until they pass close over its pole. These are the <b>near-rectilinear halo orbits</b> (NRHOs). Every orbit here was found from the Earth-Moon mass ratio alone by pseudo-arclength continuation in <i>orbital-mechanics-jl</i>, with no starting guess from the literature, and each one is re-integrated in your browser.',
-    'The colour shows stability. Halos near L2 are violently unstable: their stability index is about 600, so a small error grows more than a thousandfold in one orbit. Near the 9:2 NRHO the index is 1.32 and an error grows only about 2.2 times per orbit. The <b>9:2 NRHO</b>, the orbit chosen for the lunar Gateway, makes nine revolutions in two lunar months and passes about 1,500 km over the Moon’s north pole.',
+    'The colour shows stability. Halos near L2 are violently unstable: their stability index is about 600, so a small error grows more than a thousandfold in one orbit. Near the 9:2 NRHO the index is 1.32 and an error grows only about 2.2 times per orbit. The <b>9:2 NRHO</b>, which NASA’s CAPSTONE spacecraft entered in November 2022, makes nine revolutions in two lunar months and passes about 1,500 km over the Moon’s north pole.',
   ];
   beats = [
     { id: 'start', label: 'Halos near L2' },
@@ -101,13 +100,13 @@ class HaloFamily implements Chapter {
     this.ghosts = this.members
       .filter((_, i) => i % 3 === 0 || i === I92)
       .map((m) => {
-        const g = new FatLine(N_SAMPLES + 1, { color: '#7c8cff', width: 1, opacity: 0.16 });
+        const g = new FatLine(N_SAMPLES + 1, { color: '#8492b8', width: 1, opacity: 0.16 });
         g.set(m.pts, N_SAMPLES + 1);
         return g;
       });
     this.craft = station();
     this.unmount = mount(app, this.glowLine.object, this.line.object, ...this.ghosts.map((g) => g.object), this.craft);
-    app.scene.labels.add('Moon', () => app.scene.moon.position);
+    app.scene.labels.add('Moon', () => app.scene.moon.position, '', { radius: () => 0.46 });
     app.scene.labels.add('L2', () => new THREE.Vector3(1.155683 * S, 0, 0), 'small');
     app.scene.labels.add('station', () => this.craft!.position, 'craft above');
     this.f = 0;
@@ -231,7 +230,7 @@ class HaloFamily implements Chapter {
         ],
         'Family presets',
       ),
-      checkbox('Show the rest of the family', () => this.showAll, (v) => ((this.showAll = v), app.notify()), b, '#7c8cff'),
+      checkbox('Show the rest of the family', () => this.showAll, (v) => ((this.showAll = v), app.notify()), b, '#8492b8'),
     ];
   }
 
@@ -259,8 +258,8 @@ class HaloFamily implements Chapter {
 
   legend() {
     return [
-      { label: 'Current orbit, blue = near-stable, red = unstable', color: '#7cc4ff', kind: 'line' as const },
-      { label: 'Other members of the family', color: '#7c8cff', kind: 'line' as const },
+      { label: 'Current orbit, blue = near-stable, red = unstable', color: '#8fb4cf', kind: 'line' as const },
+      { label: 'Other members of the family', color: '#8492b8', kind: 'line' as const },
       { label: 'Station (not to scale)', color: COLORS.craft, kind: 'dot' as const },
     ];
   }

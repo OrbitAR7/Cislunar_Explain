@@ -20,7 +20,7 @@ The starfield is generated procedurally and is decorative; it is not a star cata
 
 ## Fonts
 
-IBM Plex Sans and IBM Plex Mono, SIL Open Font License 1.1, through the `@fontsource` packages.
+IBM Plex Sans, SIL Open Font License 1.1, through the `@fontsource/ibm-plex-sans` package.
 
 ## Software
 

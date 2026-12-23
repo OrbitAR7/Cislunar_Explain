@@ -10,6 +10,8 @@ import { S } from './Scene';
  */
 export class ZeroVelocity {
   readonly group = new THREE.Group();
+  /** the same group, under the name the steps use */
+  readonly object = this.group;
   readonly plane: THREE.Mesh;
   readonly surface: THREE.Mesh;
   private readonly planeMat: THREE.ShaderMaterial;
@@ -97,13 +99,11 @@ void main() {
   float f = twoU(p) - C;              // v² available; negative = forbidden
   float w = fwidth(f);
   float line = 1.0 - smoothstep(0.0, 1.6 * w, abs(f));
-  // faint hatch inside the forbidden region
-  float hatch = step(0.5, fract((vWorld.x + vWorld.z) * 0.18));
   float forb = step(f, 0.0);
   float edgeFade = 1.0 - smoothstep(1.35, 1.7, max(abs(p.x - 0.0), abs(p.y)));
-  vec3 colF = vec3(1.0, 0.42, 0.5);
-  float a = forb * (0.10 + 0.05 * hatch) + line * 0.95;
-  vec3 col = mix(colF * 0.9, vec3(1.0, 0.62, 0.68), line);
+  vec3 colF = vec3(0.66, 0.42, 0.36);
+  float a = forb * 0.15 + line * 0.95;
+  vec3 col = mix(colF * 0.9, vec3(0.80, 0.58, 0.50), line);
   gl_FragColor = vec4(col, a * edgeFade * opacity);
 }`;
 
@@ -172,7 +172,7 @@ void main() {
   vec3 n = normalize(grad2U(p));
   float fres = pow(1.0 - abs(dot(n, rd)), 2.0);
   float diff = 0.35 + 0.65 * abs(dot(n, normalize(vec3(0.4, 0.3, 0.85))));
-  vec3 col = mix(vec3(0.95, 0.42, 0.52), vec3(1.0, 0.75, 0.8), fres) * diff;
+  vec3 col = mix(vec3(0.62, 0.40, 0.35), vec3(0.82, 0.68, 0.62), fres) * diff;
   gl_FragColor = vec4(col, 0.18 + 0.5 * fres);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

@@ -2,7 +2,7 @@
   "name": "cislunar-explain",
   "version": "0.1.0",
   "private": true,
-  "description": "Cislunar Explain: an interactive 3D simulation of Earth-Moon three-body dynamics, uncertainty and stationkeeping on a near-rectilinear halo orbit",
+  "description": "Cislunar Explain: a guided 3D tour of how to keep a spacecraft near the Moon, from the first idea up",
   "type": "module",
   "engines": {
     "node": ">=18"
@@ -16,7 +16,6 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "three": "^0.187.0"
   },

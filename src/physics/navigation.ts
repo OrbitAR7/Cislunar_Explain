@@ -1,5 +1,5 @@
 /**
- * Ground tracking geometry and the filter's covariance over time, for chapter 5.
+ * Ground tracking geometry and the filter's covariance over time.
  *
  * Station geometry follows HaloKeeping.jl's navigation.jl: a spherical Earth whose equator
  * is the rotating frame's xy-plane, turning at ω⊕ t* − 1 relative to that frame, with the

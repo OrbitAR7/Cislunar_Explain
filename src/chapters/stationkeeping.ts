@@ -38,8 +38,8 @@ const MC = sk.placement.monte_carlo;
 const FILTER = sk.placement.filter;
 const ATTR = sk.attribution.rows;
 const SET_NAME: Record<ErrorSet, string> = { gateway: 'Gateway baseline', davis2017_low: 'Davis 2017 low' };
-const CADENCE_COLOR: Record<Cadence, string> = { 1: '#7cc4ff', 2: '#c79bff', 3: '#8f9bc0' };
-const EKF_COLOR = '#34d399';
+const CADENCE_COLOR: Record<Cadence, string> = { 1: '#8fb4cf', 2: '#ad9cc2', 3: '#959ba2' };
+const EKF_COLOR = '#8bb596';
 const SRC = 'HaloKeeping.jl (export/julia/export_stationkeeping.jl)';
 const FLASHES = 48;
 
@@ -53,10 +53,9 @@ interface Flash {
 class Stationkeeping implements Chapter {
   id = 'stationkeeping';
   title = 'Stationkeeping';
-  available = true;
   body = [
     'The NRHO is only mildly unstable: an error grows about 2.2 times per revolution. That is slow but not zero, so a spacecraft on it has to keep correcting. <i>HaloKeeping.jl</i> flies the plan published for the Gateway (Davis et al., 2022): one small burn per revolution, chosen by <b>x-axis crossing control</b> so that a perilune several revolutions ahead is crossed with no velocity along the Earth–Moon line. The spacecraft also fires <b>four momentum desaturations</b> per revolution, three around perilune and one just before the burn. Each is a small, imperfect push the controller then has to clean up.',
-    'Eight spacecraft, eight seeds of HaloKeeping’s 1,000-trial Monte Carlo, fly a year of 50 revolutions with the Gateway navigation and execution errors. Yellow flashes are burns, sized by their Δv, and amber pulses are desaturations. Each spacecraft is drawn at its own deviation from the nearest point of the reference orbit, typically 15 to 60 km, magnified 200 times so the fleet can be seen to spread and be held near the orbit; the scale bar gives true size. On this baseline the <b>desaturations set the cost</b>: alone they cost 0.75 m/s per year of the 0.84 total.',
+    'Eight spacecraft, eight seeds of HaloKeeping’s 1,000-trial Monte Carlo, fly a year of 50 revolutions with the Gateway navigation and execution errors. Orange flashes are burns, sized by their Δv, and tan pulses are desaturations. Each spacecraft is drawn at its own deviation from the nearest point of the reference orbit, typically 15 to 60 km, magnified 200 times so the fleet can be seen to spread and be held near the orbit; the scale bar gives true size. On this baseline the <b>desaturations set the cost</b>: alone they cost 0.75 m/s per year of the 0.84 total.',
     'Where should the burn go? With injected navigation error the cheapest place is a day after perilune, at 158° true anomaly, which costs 0.91 times a burn at apolune. Near perilune itself the targeter fails and every trial was lost. Burning only every second or third revolution costs more almost everywhere.',
     'With a <b>navigation filter</b> in the loop and tracking data cut off 24 hours before each burn, 158° becomes one of the most expensive places: 1.66 times apolune. The burn is planned before the filter has seen the perilune desaturations. With a 4 hour cutoff the effect goes away.',
   ];
@@ -112,7 +111,7 @@ class Stationkeeping implements Chapter {
       return { sprite, age: 0, life: 1, size: 0.05 };
     });
     this.unmount = mount(app, this.orbitLine.object, ...this.craft, this.burnMark, ...this.desatMarks, ...this.flashes.map((f) => f.sprite));
-    app.scene.labels.add('Moon', () => app.scene.moon.position);
+    app.scene.labels.add('Moon', () => app.scene.moon.position, '', { radius: () => 0.46 });
     app.scene.labels.add('burn', () => this.burnMark!.position, 'small');
     app.scene.labels.add('desaturations', () => this.desatMarks[1]!.position, 'small');
     app.scene.labels.add('8 spacecraft', () => this.craft[0]!.position, 'craft');

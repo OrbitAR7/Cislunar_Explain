@@ -1,6 +1,6 @@
 import { h, setText } from './dom';
 
-/** A large live figure on the stage, top left (chapter 3's impacts, chapter 4's annual ΔV). */
+/** A large live figure on the stage, top left (the impacts of a cloud, the annual ΔV). */
 export class StatOverlay {
   readonly root: HTMLElement;
   private readonly label = h('div', { class: 'stat-label' });

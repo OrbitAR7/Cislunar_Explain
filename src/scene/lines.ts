@@ -65,6 +65,7 @@ export class FatLine {
       gapSize: opts.gapSize ?? 1,
       depthWrite: false,
       depthTest: opts.depthTest ?? true,
+      toneMapped: false,
       blending: opts.additive ? THREE.AdditiveBlending : THREE.NormalBlending,
     });
     materials.add(this.material);
